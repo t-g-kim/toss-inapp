@@ -26,65 +26,115 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
-      - name: Install dependencies
-        run: npm ci || npm install
+      - name: Install dependencies (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            echo "📦 Installing dependencies (attempt $attempt/3)..."
+            if npm ci || npm install --no-package-lock; then
+              echo "✅ Dependencies installed."
+              exit 0
+            fi
+            echo "⚠️ Install attempt $attempt failed. Retrying in 15s..."
+            sleep 15
+          done
+          echo "❌ Dependency install failed after 3 attempts."
+          exit 1
 
-      - name: Run Catalog & Price Updater (Danawa + Coupang)
+      - name: Run Catalog & Price Updater (Danawa + Coupang, with retry)
         env:
           COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
           COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
-        run: npx tsx apps/make-my-pc/scripts/update-catalog.ts
-
-      - name: Build standalone bundle & root dist
         run: |
-          npm run build
-          cd apps/make-my-pc
-          npm run build
-          npx @apps-in-toss/cli build
+          for attempt in 1 2 3; do
+            echo "⚡ Running PC catalog updater (attempt $attempt/3)..."
+            if npx tsx apps/make-my-pc/scripts/update-catalog.ts; then
+              echo "✅ Catalog updater completed."
+              exit 0
+            fi
+            echo "⚠️ Updater attempt $attempt failed. Retrying in 20s..."
+            sleep 20
+          done
+          echo "❌ Catalog updater failed after 3 attempts."
+          exit 1
 
-      - name: Commit and push if updated
+      - name: Build standalone bundle & root dist (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            echo "🔨 Building root dist & make-my-pc bundle (attempt $attempt/3)..."
+            if (npm run build && cd apps/make-my-pc && npm run build && npx @apps-in-toss/cli build); then
+              echo "✅ Build completed."
+              exit 0
+            fi
+            echo "⚠️ Build attempt $attempt failed. Retrying in 15s..."
+            sleep 15
+          done
+          echo "❌ Build failed after 3 attempts."
+          exit 1
+
+      - name: Commit and push if updated (with retry)
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # 1. 업데이트된 카탈로그 및 번들 스테이징
-          git add apps/make-my-pc/catalog-latest.json apps/make-my-pc/make-my-pc.ait
+          TARGET_FILES=(
+            "apps/make-my-pc/catalog-latest.json"
+            "apps/make-my-pc/make-my-pc.ait"
+          )
+
+          # 1. 업데이트된 카탈로그 및 번들만 스테이징
+          git add "${TARGET_FILES[@]}"
 
           # 2. 변경사항이 있는 경우에만 커밋 & 원격 동기화 후 안전 푸시
           if git diff --staged --quiet; then
             echo "✅ No price updates or changes detected in catalog-latest.json."
-          else
-            echo "📦 Changes detected. Committing latest catalog..."
-            git commit -m "chore(make-my-pc): auto-sync latest PC parts & market prices"
-
-            echo "🚀 Syncing with origin/main and pushing catalog update..."
-            pushed=false
-            for attempt in 1 2 3; do
-              git fetch origin main
-              if ! git rebase -X theirs origin/main; then
-                echo "⚠️ Rebase conflict detected on attempt $attempt. Resolving with latest catalog & bundle..."
-                git checkout --theirs -- apps/make-my-pc/catalog-latest.json apps/make-my-pc/make-my-pc.ait 2>/dev/null || true
-                git add apps/make-my-pc/catalog-latest.json apps/make-my-pc/make-my-pc.ait
-                GIT_EDITOR=true git rebase --continue || { git rebase --abort; exit 1; }
-              fi
-
-              if git push origin HEAD:main; then
-                echo "🎉 Successfully pushed latest PC catalog on attempt $attempt!"
-                pushed=true
-                break
-              else
-                echo "⚠️ Push rejected on attempt $attempt. Retrying..."
-                sleep 3
-              fi
-            done
-
-            if [ "$pushed" != "true" ]; then
-              echo "❌ Failed to push latest PC catalog after 3 attempts."
-              exit 1
-            fi
+            exit 0
           fi
 
+          echo "📦 Changes detected. Committing latest catalog..."
+          git commit -m "chore(make-my-pc): auto-sync latest PC parts & market prices"
 
+          # 3. npm install 등으로 변경된 무관한 트래킹 파일(예: package-lock.json) 원복
+          git checkout -- .
 
+          echo "🚀 Syncing with origin/main and pushing catalog update..."
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              echo "🔄 origin/main has new commits. Rebasing (attempt $attempt/5)..."
+              if ! git rebase --autostash -X theirs origin/main; then
+                if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+                  echo "⚠️ Rebase conflict detected. Resolving with latest catalog & bundle..."
+                  git checkout --theirs -- "${TARGET_FILES[@]}" 2>/dev/null || true
+                  git add "${TARGET_FILES[@]}"
+                  if ! GIT_EDITOR=true git rebase --continue; then
+                    git rebase --abort || true
+                    echo "⚠️ Rebase continue failed on attempt $attempt. Retrying..."
+                    sleep 5
+                    continue
+                  fi
+                else
+                  echo "⚠️ Rebase failed without rebase state on attempt $attempt. Retrying..."
+                  sleep 5
+                  continue
+                fi
+              fi
+            fi
+
+            if git push origin HEAD:main; then
+              echo "🎉 Successfully pushed latest PC catalog on attempt $attempt!"
+              pushed=true
+              break
+            else
+              echo "⚠️ Push rejected on attempt $attempt. Retrying in 5s..."
+              sleep 5
+            fi
+          done
+
+          if [ "$pushed" != "true" ]; then
+            echo "❌ Failed to push latest PC catalog after 5 attempts."
+            exit 1
+          fi

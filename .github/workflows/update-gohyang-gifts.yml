@@ -26,58 +26,113 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
-      - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Run Gohyang Gifts Data & Image Integrity Sync
-        run: npm run update-gifts
-
-      - name: Build standalone bundle
+      - name: Install dependencies (with retry)
         run: |
-          cd apps/gohyang-gift
-          npm run build
-          npx @apps-in-toss/cli build
+          for attempt in 1 2 3; do
+            echo "📦 Installing dependencies (attempt $attempt/3)..."
+            if npm ci || npm install --no-package-lock; then
+              echo "✅ Dependencies installed."
+              exit 0
+            fi
+            echo "⚠️ Install attempt $attempt failed. Retrying in 15s..."
+            sleep 15
+          done
+          echo "❌ Dependency install failed after 3 attempts."
+          exit 1
 
-      - name: Commit and push if updated
+      - name: Run Gohyang Gifts Data & Image Integrity Sync (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            echo "🎁 Running Gohyang Gifts sync (attempt $attempt/3)..."
+            if npm run update-gifts; then
+              echo "✅ Gohyang Gifts sync completed."
+              exit 0
+            fi
+            echo "⚠️ Sync attempt $attempt failed. Retrying in 20s..."
+            sleep 20
+          done
+          echo "❌ Gohyang Gifts sync failed after 3 attempts."
+          exit 1
+
+      - name: Build standalone bundle (with retry)
+        run: |
+          for attempt in 1 2 3; do
+            echo "🔨 Building gohyang-gift bundle (attempt $attempt/3)..."
+            if (cd apps/gohyang-gift && npm run build && npx @apps-in-toss/cli build); then
+              echo "✅ Bundle build completed."
+              exit 0
+            fi
+            echo "⚠️ Build attempt $attempt failed. Retrying in 15s..."
+            sleep 15
+          done
+          echo "❌ Bundle build failed after 3 attempts."
+          exit 1
+
+      - name: Commit and push if updated (with retry)
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # 1. 업데이트된 파일 스테이징 (.gitignore 대상인 dist 제외)
-          git add apps/gohyang-gift/data.ts apps/gohyang-gift/scripts/last-sync.json apps/gohyang-gift/gohyang-gift.ait
+          TARGET_FILES=(
+            "apps/gohyang-gift/data.ts"
+            "apps/gohyang-gift/scripts/last-sync.json"
+            "apps/gohyang-gift/gohyang-gift.ait"
+          )
+
+          # 1. 업데이트된 파일만 스테이징 (.gitignore 대상인 dist 제외)
+          git add "${TARGET_FILES[@]}"
 
           # 2. 변경사항이 있는 경우에만 커밋 & 원격 동기화 후 안전 푸시
           if git diff --staged --quiet; then
             echo "✅ No updates or changes detected in gohyang gifts."
-          else
-            echo "📦 Changes detected. Committing latest gifts..."
-            git commit -m "chore(gohyang-gift): auto-sync latest municipal gifts & tax rates"
+            exit 0
+          fi
 
-            echo "🚀 Syncing with origin/main and pushing update..."
-            pushed=false
-            for attempt in 1 2 3; do
-              git fetch origin main
-              if ! git rebase -X theirs origin/main; then
-                echo "⚠️ Rebase conflict detected on attempt $attempt. Resolving with freshly built files..."
-                git checkout --theirs -- apps/gohyang-gift/data.ts apps/gohyang-gift/scripts/last-sync.json apps/gohyang-gift/gohyang-gift.ait 2>/dev/null || true
-                git add apps/gohyang-gift/data.ts apps/gohyang-gift/scripts/last-sync.json apps/gohyang-gift/gohyang-gift.ait
-                GIT_EDITOR=true git rebase --continue || { git rebase --abort; exit 1; }
+          echo "📦 Changes detected. Committing latest gifts..."
+          git commit -m "chore(gohyang-gift): auto-sync latest municipal gifts & tax rates"
+
+          # 3. npm install 등으로 변경된 무관한 트래킹 파일(예: package-lock.json) 원복
+          git checkout -- .
+
+          echo "🚀 Syncing with origin/main and pushing update..."
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              echo "🔄 origin/main has new commits. Rebasing (attempt $attempt/5)..."
+              if ! git rebase --autostash -X theirs origin/main; then
+                if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+                  echo "⚠️ Rebase conflict detected. Resolving with freshly built files..."
+                  git checkout --theirs -- "${TARGET_FILES[@]}" 2>/dev/null || true
+                  git add "${TARGET_FILES[@]}"
+                  if ! GIT_EDITOR=true git rebase --continue; then
+                    git rebase --abort || true
+                    echo "⚠️ Rebase continue failed on attempt $attempt. Retrying..."
+                    sleep 5
+                    continue
+                  fi
+                else
+                  echo "⚠️ Rebase failed without rebase state on attempt $attempt. Retrying..."
+                  sleep 5
+                  continue
+                fi
               fi
-
-              if git push origin HEAD:main; then
-                echo "🎉 Successfully pushed latest gohyang gifts update on attempt $attempt!"
-                pushed=true
-                break
-              else
-                echo "⚠️ Push rejected on attempt $attempt. Retrying..."
-                sleep 3
-              fi
-            done
-
-            if [ "$pushed" != "true" ]; then
-              echo "❌ Failed to push latest gohyang gifts update after 3 attempts."
-              exit 1
             fi
+
+            if git push origin HEAD:main; then
+              echo "🎉 Successfully pushed latest gohyang gifts update on attempt $attempt!"
+              pushed=true
+              break
+            else
+              echo "⚠️ Push rejected on attempt $attempt. Retrying in 5s..."
+              sleep 5
+            fi
+          done
+
+          if [ "$pushed" != "true" ]; then
+            echo "❌ Failed to push latest gohyang gifts update after 5 attempts."
+            exit 1
           fi
