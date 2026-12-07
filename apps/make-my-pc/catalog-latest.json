@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-06T16:45:40.676Z",
+  "updatedAt": "2026-12-07T05:39:13.017Z",
   "version": "1.2.0",
   "source": "toss-inapp-pc-catalog",
   "exchangeRateUsd": 1385,
   "stats": {
     "totalParts": 109,
     "danawaUpdated": 0,
-    "coupangUpdated": 6
+    "coupangUpdated": 7
   },
   "categories": {
     "cpu": {
@@ -18,12 +18,13 @@
           "sub": "4C8T / 4.3GHz / 가성비 롤/사무",
           "score": 38,
           "tdp": 58,
-          "price": 110000,
+          "price": 110500,
           "socket": "LGA1700",
-          "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20i3-12100F",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=9792574734&itemId=29319616352&vendorItemId=95085158385&traceid=V0-153-57cde468706dbb18&requestid=20261207143809657268112842&token=31850C%7CGM&pt=0&slot=8",
           "danawaPrice": 110000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i3-12100F&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:37.987Z"
+          "lastSyncedAt": "2026-12-07T05:38:09.901Z",
+          "coupangPrice": 110500
         },
         {
           "id": "cpu1",
@@ -31,13 +32,13 @@
           "sub": "6C12T / 4.4GHz / 국민 가성비",
           "score": 44,
           "tdp": 65,
-          "price": 157390,
+          "price": 146190,
           "socket": "AM4",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=9366255180&itemId=27794212263&vendorItemId=94754402521&traceid=V0-153-6168e9b506232d1d&requestid=20261207014438794276838299&token=31850C%7CMIXED&pt=0&slot=8",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=9856133537&itemId=29520730784&vendorItemId=94043016483&traceid=V0-153-017b085ac19d5a96&requestid=20261207143810583252501560&token=31850C%7CMIXED&pt=0&slot=7",
           "danawaPrice": 135000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%205600&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:39.055Z",
-          "coupangPrice": 157390
+          "lastSyncedAt": "2026-12-07T05:38:10.790Z",
+          "coupangPrice": 146190
         },
         {
           "id": "cpu18",
@@ -50,7 +51,7 @@
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%205600G&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%205600G",
-          "lastSyncedAt": "2026-12-06T16:44:40.042Z"
+          "lastSyncedAt": "2026-12-07T05:38:11.620Z"
         },
         {
           "id": "cpu19",
@@ -58,13 +59,13 @@
           "sub": "6C12T / 4.4GHz / 인텔 국민 가성비",
           "score": 54,
           "tdp": 65,
-          "price": 141410,
+          "price": 146310,
           "socket": "LGA1700",
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i5-12400F&tab=main",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=6282981823&itemId=12911070854&vendorItemId=93126971044&traceid=V0-153-b71a0651db7d156d&requestid=20261207014440727042540778&token=31850C%7CGM&pt=0&slot=8",
-          "lastSyncedAt": "2026-12-06T16:44:40.955Z",
-          "coupangPrice": 141410
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7828553696&itemId=23171589427&vendorItemId=95951303941&traceid=V0-153-b2bd15da94f0b3a0&requestid=20261207143812303071619498&token=31850C%7CMIXED&pt=0&slot=3",
+          "lastSyncedAt": "2026-12-07T05:38:12.525Z",
+          "coupangPrice": 146310
         },
         {
           "id": "cpu16",
@@ -74,10 +75,10 @@
           "tdp": 65,
           "price": 129900,
           "socket": "AM5",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=9038389776&itemId=27335890215&vendorItemId=95894029383&traceid=V0-153-b8851f49a449673b&requestid=20261207014441633213246383&token=31850C%7CMIXED&pt=0&slot=5",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=9038389776&itemId=27335890215&vendorItemId=95894029383&traceid=V0-153-b8851f49a449673b&requestid=20261207143813221117542399&token=31850C%7CGM&pt=0&slot=3",
           "danawaPrice": 185000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%207500F&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:41.895Z",
+          "lastSyncedAt": "2026-12-07T05:38:13.420Z",
           "coupangPrice": 129900
         },
         {
@@ -90,8 +91,8 @@
           "socket": "AM5",
           "danawaPrice": 225000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%207600&tab=main",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7338075841&itemId=18853825402&vendorItemId=96084752113&traceid=V0-153-2d283a8995f62242&requestid=20261207014442568166357976&token=31850C%7CGM&pt=0&slot=3",
-          "lastSyncedAt": "2026-12-06T16:44:42.724Z",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7338075841&itemId=18853825402&vendorItemId=96084752113&traceid=V0-153-2d283a8995f62242&requestid=20261207143814138324687061&token=31850C%7CMIXED&pt=0&slot=4",
+          "lastSyncedAt": "2026-12-07T05:38:14.358Z",
           "coupangPrice": 280000
         },
         {
@@ -104,8 +105,8 @@
           "socket": "LGA1700",
           "danawaPrice": 220000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i5-13400F&tab=main",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7056788647&itemId=17484724773&vendorItemId=94424650049&traceid=V0-153-284028af2432870b&requestid=20261207014443457166358134&token=31850C%7CMIXED&pt=0&slot=3",
-          "lastSyncedAt": "2026-12-06T16:44:43.666Z",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7056788647&itemId=17484724773&vendorItemId=94424650049&traceid=V0-153-284028af2432870b&requestid=20261207143815053213242782&token=31850C%7CGM&pt=0&slot=1",
+          "lastSyncedAt": "2026-12-07T05:38:15.297Z",
           "coupangPrice": 155400
         },
         {
@@ -118,8 +119,8 @@
           "socket": "LGA1700",
           "danawaPrice": 240000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i5-14400F&tab=main",
-          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7894745227&itemId=21622788895&vendorItemId=93127087112&traceid=V0-153-f867241300d99dcb&requestid=20261207014444324213246936&token=31850C%7CMIXED&pt=0&slot=7",
-          "lastSyncedAt": "2026-12-06T16:44:44.634Z",
+          "buyUrl": "https://link.coupang.com/re/AFFSDP?lptag=AF6914951&pageKey=7894745227&itemId=21622788895&vendorItemId=93127087112&traceid=V0-153-f867241300d99dcb&requestid=20261207143815994239026283&token=31850C%7CGM&pt=0&slot=2",
+          "lastSyncedAt": "2026-12-07T05:38:16.293Z",
           "coupangPrice": 158640
         },
         {
@@ -133,7 +134,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%209600X",
           "danawaPrice": 275000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%205%209600X&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:45.279Z"
+          "lastSyncedAt": "2026-12-07T05:38:16.842Z"
         },
         {
           "id": "cpu2",
@@ -146,7 +147,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20i5-14600K",
           "danawaPrice": 350000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i5-14600K&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:45.831Z"
+          "lastSyncedAt": "2026-12-07T05:38:17.387Z"
         },
         {
           "id": "cpu23",
@@ -159,7 +160,7 @@
           "danawaPrice": 340000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%207700&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%207700",
-          "lastSyncedAt": "2026-12-06T16:44:46.515Z"
+          "lastSyncedAt": "2026-12-07T05:38:17.933Z"
         },
         {
           "id": "cpu24",
@@ -172,7 +173,7 @@
           "danawaPrice": 410000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%209700X&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%209700X",
-          "lastSyncedAt": "2026-12-06T16:44:47.065Z"
+          "lastSyncedAt": "2026-12-07T05:38:18.475Z"
         },
         {
           "id": "cpu3",
@@ -185,7 +186,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%207800X3D",
           "danawaPrice": 490000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%207800X3D&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:47.617Z"
+          "lastSyncedAt": "2026-12-07T05:38:19.176Z"
         },
         {
           "id": "cpu25",
@@ -198,7 +199,7 @@
           "danawaPrice": 480000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i7-14700K&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20i7-14700K",
-          "lastSyncedAt": "2026-12-06T16:44:48.156Z"
+          "lastSyncedAt": "2026-12-07T05:38:19.744Z"
         },
         {
           "id": "cpu6",
@@ -211,7 +212,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20Ultra%207%20265K",
           "danawaPrice": 510000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20Ultra%207%20265K&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:48.697Z"
+          "lastSyncedAt": "2026-12-07T05:38:20.289Z"
         },
         {
           "id": "cpu7",
@@ -224,7 +225,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%209800X3D",
           "danawaPrice": 690000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%207%209800X3D&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:49.391Z"
+          "lastSyncedAt": "2026-12-07T05:38:20.839Z"
         },
         {
           "id": "cpu26",
@@ -237,7 +238,7 @@
           "danawaPrice": 730000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20i9-14900K&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20i9-14900K",
-          "lastSyncedAt": "2026-12-06T16:44:49.932Z"
+          "lastSyncedAt": "2026-12-07T05:38:21.379Z"
         },
         {
           "id": "cpu27",
@@ -250,7 +251,7 @@
           "danawaPrice": 820000,
           "danawaUrl": "https://search.danawa.com/?query=Core%20Ultra%209%20285K&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Core%20Ultra%209%20285K",
-          "lastSyncedAt": "2026-12-06T16:44:50.471Z"
+          "lastSyncedAt": "2026-12-07T05:38:21.926Z"
         },
         {
           "id": "cpu8",
@@ -263,7 +264,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%9D%BC%EC%9D%B4%EC%A0%A0%209%209950X",
           "danawaPrice": 870000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%9D%BC%EC%9D%B4%EC%A0%A0%209%209950X&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:51.017Z"
+          "lastSyncedAt": "2026-12-07T05:38:22.475Z"
         }
       ]
     },
@@ -281,7 +282,7 @@
           "danawaPrice": 68000,
           "danawaUrl": "https://search.danawa.com/?query=ASRock%20A520M-HDV&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASRock%20A520M-HDV",
-          "lastSyncedAt": "2026-12-06T16:44:51.570Z"
+          "lastSyncedAt": "2026-12-07T05:38:23.032Z"
         },
         {
           "id": "mb17",
@@ -294,7 +295,7 @@
           "danawaPrice": 79000,
           "danawaUrl": "https://search.danawa.com/?query=MSI%20PRO%20H610M-E%20DDR4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=MSI%20PRO%20H610M-E%20DDR4",
-          "lastSyncedAt": "2026-12-06T16:44:52.115Z"
+          "lastSyncedAt": "2026-12-07T05:38:23.573Z"
         },
         {
           "id": "mb14",
@@ -307,7 +308,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=MAXSUN%20B760M%20DDR4",
           "danawaPrice": 92000,
           "danawaUrl": "https://search.danawa.com/?query=MAXSUN%20B760M%20DDR4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:52.660Z"
+          "lastSyncedAt": "2026-12-07T05:38:24.120Z"
         },
         {
           "id": "mb1",
@@ -320,7 +321,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASRock%20B550M%20Pro4",
           "danawaPrice": 110000,
           "danawaUrl": "https://search.danawa.com/?query=ASRock%20B550M%20Pro4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:53.203Z"
+          "lastSyncedAt": "2026-12-07T05:38:24.664Z"
         },
         {
           "id": "mb18",
@@ -333,7 +334,7 @@
           "danawaPrice": 115000,
           "danawaUrl": "https://search.danawa.com/?query=ASUS%20PRIME%20B550M-A&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASUS%20PRIME%20B550M-A",
-          "lastSyncedAt": "2026-12-06T16:44:53.753Z"
+          "lastSyncedAt": "2026-12-07T05:38:25.241Z"
         },
         {
           "id": "mb2",
@@ -346,7 +347,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=MSI%20PRO%20B760M-P%20DDR4",
           "danawaPrice": 125000,
           "danawaUrl": "https://search.danawa.com/?query=MSI%20PRO%20B760M-P%20DDR4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:54.314Z"
+          "lastSyncedAt": "2026-12-07T05:38:25.781Z"
         },
         {
           "id": "mb19",
@@ -359,7 +360,7 @@
           "danawaPrice": 108000,
           "danawaUrl": "https://search.danawa.com/?query=ASRock%20A620M-HDV%2FM.2%2B&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASRock%20A620M-HDV%2FM.2%2B",
-          "lastSyncedAt": "2026-12-06T16:44:54.846Z"
+          "lastSyncedAt": "2026-12-07T05:38:26.328Z"
         },
         {
           "id": "mb15",
@@ -372,7 +373,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Colorful%20CVN%20B650M",
           "danawaPrice": 135000,
           "danawaUrl": "https://search.danawa.com/?query=Colorful%20CVN%20B650M&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:55.417Z"
+          "lastSyncedAt": "2026-12-07T05:38:26.875Z"
         },
         {
           "id": "mb20",
@@ -385,7 +386,7 @@
           "danawaPrice": 120000,
           "danawaUrl": "https://search.danawa.com/?query=ASUS%20PRIME%20B760M-K%20DDR5&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASUS%20PRIME%20B760M-K%20DDR5",
-          "lastSyncedAt": "2026-12-06T16:44:55.958Z"
+          "lastSyncedAt": "2026-12-07T05:38:27.449Z"
         },
         {
           "id": "mb3",
@@ -398,7 +399,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=GIGABYTE%20B760M%20AORUS%20ELITE",
           "danawaPrice": 185000,
           "danawaUrl": "https://search.danawa.com/?query=GIGABYTE%20B760M%20AORUS%20ELITE&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:56.507Z"
+          "lastSyncedAt": "2026-12-07T05:38:28.000Z"
         },
         {
           "id": "mb21",
@@ -411,7 +412,7 @@
           "danawaPrice": 175000,
           "danawaUrl": "https://search.danawa.com/?query=ASRock%20B650M%20PG%20Riptide&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASRock%20B650M%20PG%20Riptide",
-          "lastSyncedAt": "2026-12-06T16:44:57.054Z"
+          "lastSyncedAt": "2026-12-07T05:38:28.551Z"
         },
         {
           "id": "mb4",
@@ -424,7 +425,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASUS%20TUF%20Gaming%20B650M-PLUS",
           "danawaPrice": 215000,
           "danawaUrl": "https://search.danawa.com/?query=ASUS%20TUF%20Gaming%20B650M-PLUS&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:57.755Z"
+          "lastSyncedAt": "2026-12-07T05:38:29.089Z"
         },
         {
           "id": "mb22",
@@ -437,7 +438,7 @@
           "danawaPrice": 260000,
           "danawaUrl": "https://search.danawa.com/?query=GIGABYTE%20B650%20AORUS%20ELITE%20AX&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=GIGABYTE%20B650%20AORUS%20ELITE%20AX",
-          "lastSyncedAt": "2026-12-06T16:44:58.312Z"
+          "lastSyncedAt": "2026-12-07T05:38:29.884Z"
         },
         {
           "id": "mb8",
@@ -450,7 +451,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=GIGABYTE%20Z890%20AORUS%20ELITE",
           "danawaPrice": 380000,
           "danawaUrl": "https://search.danawa.com/?query=GIGABYTE%20Z890%20AORUS%20ELITE&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:58.861Z"
+          "lastSyncedAt": "2026-12-07T05:38:30.424Z"
         },
         {
           "id": "mb5",
@@ -463,7 +464,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ASUS%20ROG%20STRIX%20X670E-F",
           "danawaPrice": 460000,
           "danawaUrl": "https://search.danawa.com/?query=ASUS%20ROG%20STRIX%20X670E-F&tab=main",
-          "lastSyncedAt": "2026-12-06T16:44:59.399Z"
+          "lastSyncedAt": "2026-12-07T05:38:30.968Z"
         }
       ]
     },
@@ -494,7 +495,7 @@
           "danawaPrice": 250000,
           "danawaUrl": "https://search.danawa.com/?query=Radeon%20RX%206600%208GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Radeon%20RX%206600%208GB",
-          "lastSyncedAt": "2026-12-06T16:44:59.935Z"
+          "lastSyncedAt": "2026-12-07T05:38:31.658Z"
         },
         {
           "id": "gpu11",
@@ -507,7 +508,7 @@
           "danawaPrice": 360000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%203060%2012GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%203060%2012GB",
-          "lastSyncedAt": "2026-12-06T16:45:00.476Z"
+          "lastSyncedAt": "2026-12-07T05:38:32.202Z"
         },
         {
           "id": "gpu2",
@@ -520,7 +521,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204060%208GB",
           "danawaPrice": 410000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204060%208GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:01.011Z"
+          "lastSyncedAt": "2026-12-07T05:38:32.758Z"
         },
         {
           "id": "gpu12",
@@ -533,7 +534,7 @@
           "danawaPrice": 340000,
           "danawaUrl": "https://search.danawa.com/?query=Radeon%20RX%207600%208GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Radeon%20RX%207600%208GB",
-          "lastSyncedAt": "2026-12-06T16:45:01.593Z"
+          "lastSyncedAt": "2026-12-07T05:38:33.331Z"
         },
         {
           "id": "gpu13",
@@ -546,7 +547,7 @@
           "danawaPrice": 530000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204060%20Ti%208GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204060%20Ti%208GB",
-          "lastSyncedAt": "2026-12-06T16:45:02.150Z"
+          "lastSyncedAt": "2026-12-07T05:38:33.874Z"
         },
         {
           "id": "gpu14",
@@ -559,7 +560,7 @@
           "danawaPrice": 630000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204060%20Ti%2016GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204060%20Ti%2016GB",
-          "lastSyncedAt": "2026-12-06T16:45:02.694Z"
+          "lastSyncedAt": "2026-12-07T05:38:34.413Z"
         },
         {
           "id": "gpu15",
@@ -572,7 +573,7 @@
           "danawaPrice": 590000,
           "danawaUrl": "https://search.danawa.com/?query=Radeon%20RX%207700%20XT%2012GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Radeon%20RX%207700%20XT%2012GB",
-          "lastSyncedAt": "2026-12-06T16:45:03.230Z"
+          "lastSyncedAt": "2026-12-07T05:38:34.951Z"
         },
         {
           "id": "gpu3",
@@ -585,7 +586,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Radeon%20RX%207800%20XT%2016GB",
           "danawaPrice": 690000,
           "danawaUrl": "https://search.danawa.com/?query=Radeon%20RX%207800%20XT%2016GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:03.773Z"
+          "lastSyncedAt": "2026-12-07T05:38:35.496Z"
         },
         {
           "id": "gpu16",
@@ -598,7 +599,7 @@
           "danawaPrice": 860000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204070%20SUPER%2012GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204070%20SUPER%2012GB",
-          "lastSyncedAt": "2026-12-06T16:45:04.354Z"
+          "lastSyncedAt": "2026-12-07T05:38:36.044Z"
         },
         {
           "id": "gpu6",
@@ -611,7 +612,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%205070%2012GB",
           "danawaPrice": 950000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%205070%2012GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:04.899Z"
+          "lastSyncedAt": "2026-12-07T05:38:36.615Z"
         },
         {
           "id": "gpu17",
@@ -624,7 +625,7 @@
           "danawaPrice": 1180000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204070%20Ti%20SUPER%2016GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204070%20Ti%20SUPER%2016GB",
-          "lastSyncedAt": "2026-12-06T16:45:05.524Z"
+          "lastSyncedAt": "2026-12-07T05:38:37.169Z"
         },
         {
           "id": "gpu7",
@@ -637,7 +638,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%205070%20Ti%2016GB",
           "danawaPrice": 1280000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%205070%20Ti%2016GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:06.064Z"
+          "lastSyncedAt": "2026-12-07T05:38:37.745Z"
         },
         {
           "id": "gpu18",
@@ -650,7 +651,7 @@
           "danawaPrice": 1490000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%204080%20SUPER%2016GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%204080%20SUPER%2016GB",
-          "lastSyncedAt": "2026-12-06T16:45:06.604Z"
+          "lastSyncedAt": "2026-12-07T05:38:38.342Z"
         },
         {
           "id": "gpu8",
@@ -663,7 +664,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%205080%2016GB",
           "danawaPrice": 1790000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%205080%2016GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:07.146Z"
+          "lastSyncedAt": "2026-12-07T05:38:38.893Z"
         },
         {
           "id": "gpu9",
@@ -676,7 +677,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=RTX%205090%2032GB",
           "danawaPrice": 3490000,
           "danawaUrl": "https://search.danawa.com/?query=RTX%205090%2032GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:07.688Z"
+          "lastSyncedAt": "2026-12-07T05:38:39.444Z"
         }
       ]
     },
@@ -694,7 +695,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR4%203200%208GB",
           "danawaPrice": 24000,
           "danawaUrl": "https://search.danawa.com/?query=DDR4%203200%208GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:08.229Z"
+          "lastSyncedAt": "2026-12-07T05:38:39.993Z"
         },
         {
           "id": "ram5",
@@ -707,7 +708,7 @@
           "danawaPrice": 44000,
           "danawaUrl": "https://search.danawa.com/?query=DDR4%203200%2016GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR4%203200%2016GB",
-          "lastSyncedAt": "2026-12-06T16:45:08.766Z"
+          "lastSyncedAt": "2026-12-07T05:38:40.533Z"
         },
         {
           "id": "ram2",
@@ -720,7 +721,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR4%203600%2016GB",
           "danawaPrice": 52000,
           "danawaUrl": "https://search.danawa.com/?query=DDR4%203600%2016GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:09.323Z"
+          "lastSyncedAt": "2026-12-07T05:38:41.095Z"
         },
         {
           "id": "ram6",
@@ -733,7 +734,7 @@
           "danawaPrice": 85000,
           "danawaUrl": "https://search.danawa.com/?query=DDR4%203200%2032GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR4%203200%2032GB",
-          "lastSyncedAt": "2026-12-06T16:45:09.864Z"
+          "lastSyncedAt": "2026-12-07T05:38:41.637Z"
         },
         {
           "id": "ram7",
@@ -746,7 +747,7 @@
           "danawaPrice": 58000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%205600%2016GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%205600%2016GB",
-          "lastSyncedAt": "2026-12-06T16:45:10.410Z"
+          "lastSyncedAt": "2026-12-07T05:38:42.181Z"
         },
         {
           "id": "ram8",
@@ -759,7 +760,7 @@
           "danawaPrice": 115000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%205600%2032GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%205600%2032GB",
-          "lastSyncedAt": "2026-12-06T16:45:10.956Z"
+          "lastSyncedAt": "2026-12-07T05:38:42.722Z"
         },
         {
           "id": "ram3",
@@ -772,7 +773,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%206000%2032GB",
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%206000%2032GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:11.494Z"
+          "lastSyncedAt": "2026-12-07T05:38:43.266Z"
         },
         {
           "id": "ram9",
@@ -785,7 +786,7 @@
           "danawaPrice": 165000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%206000%2032GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%206000%2032GB",
-          "lastSyncedAt": "2026-12-06T16:45:12.036Z"
+          "lastSyncedAt": "2026-12-07T05:38:43.813Z"
         },
         {
           "id": "ram10",
@@ -798,7 +799,7 @@
           "danawaPrice": 230000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%205600%2064GB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%205600%2064GB",
-          "lastSyncedAt": "2026-12-06T16:45:12.577Z"
+          "lastSyncedAt": "2026-12-07T05:38:44.361Z"
         },
         {
           "id": "ram4",
@@ -811,7 +812,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DDR5%206000%2064GB",
           "danawaPrice": 285000,
           "danawaUrl": "https://search.danawa.com/?query=DDR5%206000%2064GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:13.116Z"
+          "lastSyncedAt": "2026-12-07T05:38:44.901Z"
         }
       ]
     },
@@ -828,7 +829,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Samsung%20870%20EVO%20500GB",
           "danawaPrice": 65000,
           "danawaUrl": "https://search.danawa.com/?query=Samsung%20870%20EVO%20500GB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:13.655Z"
+          "lastSyncedAt": "2026-12-07T05:38:45.499Z"
         },
         {
           "id": "st6",
@@ -840,7 +841,7 @@
           "danawaPrice": 92000,
           "danawaUrl": "https://search.danawa.com/?query=Crucial%20MX500%201TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Crucial%20MX500%201TB",
-          "lastSyncedAt": "2026-12-06T16:45:14.200Z"
+          "lastSyncedAt": "2026-12-07T05:38:46.038Z"
         },
         {
           "id": "st7",
@@ -852,7 +853,7 @@
           "danawaPrice": 78000,
           "danawaUrl": "https://search.danawa.com/?query=KIOXIA%20EXCERIA%20G2%201TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=KIOXIA%20EXCERIA%20G2%201TB",
-          "lastSyncedAt": "2026-12-06T16:45:14.743Z"
+          "lastSyncedAt": "2026-12-07T05:38:46.590Z"
         },
         {
           "id": "st5",
@@ -864,7 +865,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=WD%20Blue%20SN580%201TB",
           "danawaPrice": 92000,
           "danawaUrl": "https://search.danawa.com/?query=WD%20Blue%20SN580%201TB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:15.288Z"
+          "lastSyncedAt": "2026-12-07T05:38:47.135Z"
         },
         {
           "id": "st8",
@@ -876,7 +877,7 @@
           "danawaPrice": 108000,
           "danawaUrl": "https://search.danawa.com/?query=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Gold%20P31%201TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Gold%20P31%201TB",
-          "lastSyncedAt": "2026-12-06T16:45:15.833Z"
+          "lastSyncedAt": "2026-12-07T05:38:47.699Z"
         },
         {
           "id": "st9",
@@ -888,7 +889,7 @@
           "danawaPrice": 135000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%82%BC%EC%84%B1%20980%20PRO%201TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%82%BC%EC%84%B1%20980%20PRO%201TB",
-          "lastSyncedAt": "2026-12-06T16:45:16.374Z"
+          "lastSyncedAt": "2026-12-07T05:38:48.266Z"
         },
         {
           "id": "st10",
@@ -900,7 +901,7 @@
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Platinum%20P41%201TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Platinum%20P41%201TB",
-          "lastSyncedAt": "2026-12-06T16:45:16.927Z"
+          "lastSyncedAt": "2026-12-07T05:38:48.824Z"
         },
         {
           "id": "st3",
@@ -912,7 +913,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Samsung%20990%20PRO%201TB",
           "danawaPrice": 165000,
           "danawaUrl": "https://search.danawa.com/?query=Samsung%20990%20PRO%201TB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:17.477Z"
+          "lastSyncedAt": "2026-12-07T05:38:49.682Z"
         },
         {
           "id": "st11",
@@ -924,7 +925,7 @@
           "danawaPrice": 235000,
           "danawaUrl": "https://search.danawa.com/?query=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Platinum%20P41%202TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=SK%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4%20Platinum%20P41%202TB",
-          "lastSyncedAt": "2026-12-06T16:45:18.015Z"
+          "lastSyncedAt": "2026-12-07T05:38:50.251Z"
         },
         {
           "id": "st4",
@@ -936,7 +937,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Samsung%20990%20PRO%202TB",
           "danawaPrice": 265000,
           "danawaUrl": "https://search.danawa.com/?query=Samsung%20990%20PRO%202TB&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:18.563Z"
+          "lastSyncedAt": "2026-12-07T05:38:50.790Z"
         },
         {
           "id": "st12",
@@ -948,7 +949,7 @@
           "danawaPrice": 510000,
           "danawaUrl": "https://search.danawa.com/?query=Samsung%20990%20PRO%204TB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Samsung%20990%20PRO%204TB",
-          "lastSyncedAt": "2026-12-06T16:45:19.099Z"
+          "lastSyncedAt": "2026-12-07T05:38:51.330Z"
         }
       ]
     },
@@ -966,7 +967,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%9D%B8%ED%85%94%2FAMD%20%EA%B8%B0%EB%B3%B8%20%EC%BF%A8%EB%9F%AC",
           "danawaPrice": 21000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%9D%B8%ED%85%94%2FAMD%20%EA%B8%B0%EB%B3%B8%20%EC%BF%A8%EB%9F%AC&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:19.640Z"
+          "lastSyncedAt": "2026-12-07T05:38:51.912Z"
         },
         {
           "id": "cl7",
@@ -979,7 +980,7 @@
           "danawaPrice": 18000,
           "danawaUrl": "https://search.danawa.com/?query=3RSYS%20Socoool%20RC310&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=3RSYS%20Socoool%20RC310",
-          "lastSyncedAt": "2026-12-06T16:45:20.181Z"
+          "lastSyncedAt": "2026-12-07T05:38:52.457Z"
         },
         {
           "id": "cl8",
@@ -992,7 +993,7 @@
           "danawaPrice": 25000,
           "danawaUrl": "https://search.danawa.com/?query=PCCOOLER%20PALADIN%20400&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=PCCOOLER%20PALADIN%20400",
-          "lastSyncedAt": "2026-12-06T16:45:20.725Z"
+          "lastSyncedAt": "2026-12-07T05:38:52.997Z"
         },
         {
           "id": "cl2",
@@ -1005,7 +1006,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DeepCool%20AK400",
           "danawaPrice": 35000,
           "danawaUrl": "https://search.danawa.com/?query=DeepCool%20AK400&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:21.266Z"
+          "lastSyncedAt": "2026-12-07T05:38:53.547Z"
         },
         {
           "id": "cl6",
@@ -1018,7 +1019,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8D%A8%EB%A9%80%EB%9D%BC%EC%9D%B4%ED%8A%B8%20PA120%20SE",
           "danawaPrice": 36000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8D%A8%EB%A9%80%EB%9D%BC%EC%9D%B4%ED%8A%B8%20PA120%20SE&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:21.805Z"
+          "lastSyncedAt": "2026-12-07T05:38:54.091Z"
         },
         {
           "id": "cl9",
@@ -1031,7 +1032,7 @@
           "danawaPrice": 58000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8D%A8%EB%A9%80%EB%9D%BC%EC%9D%B4%ED%8A%B8%20Phantom%20Spirit%20120%20EVO&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8D%A8%EB%A9%80%EB%9D%BC%EC%9D%B4%ED%8A%B8%20Phantom%20Spirit%20120%20EVO",
-          "lastSyncedAt": "2026-12-06T16:45:22.348Z"
+          "lastSyncedAt": "2026-12-07T05:38:54.673Z"
         },
         {
           "id": "cl10",
@@ -1044,7 +1045,7 @@
           "danawaPrice": 82000,
           "danawaUrl": "https://search.danawa.com/?query=DeepCool%20AK620%20DIGITAL&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=DeepCool%20AK620%20DIGITAL",
-          "lastSyncedAt": "2026-12-06T16:45:22.917Z"
+          "lastSyncedAt": "2026-12-07T05:38:55.214Z"
         },
         {
           "id": "cl11",
@@ -1057,7 +1058,7 @@
           "danawaPrice": 65000,
           "danawaUrl": "https://search.danawa.com/?query=darkFlash%20Twister%20DX-240&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=darkFlash%20Twister%20DX-240",
-          "lastSyncedAt": "2026-12-06T16:45:23.463Z"
+          "lastSyncedAt": "2026-12-07T05:38:55.759Z"
         },
         {
           "id": "cl3",
@@ -1070,7 +1071,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=NZXT%20Kraken%20240",
           "danawaPrice": 165000,
           "danawaUrl": "https://search.danawa.com/?query=NZXT%20Kraken%20240&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:24.011Z"
+          "lastSyncedAt": "2026-12-07T05:38:56.298Z"
         },
         {
           "id": "cl12",
@@ -1083,7 +1084,7 @@
           "danawaPrice": 75000,
           "danawaUrl": "https://search.danawa.com/?query=Thermalright%20Aqua%20Elite%20360&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Thermalright%20Aqua%20Elite%20360",
-          "lastSyncedAt": "2026-12-06T16:45:24.569Z"
+          "lastSyncedAt": "2026-12-07T05:38:56.846Z"
         },
         {
           "id": "cl4",
@@ -1096,7 +1097,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=ARCTIC%20Liquid%20Freezer%20III%20360",
           "danawaPrice": 135000,
           "danawaUrl": "https://search.danawa.com/?query=ARCTIC%20Liquid%20Freezer%20III%20360&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:25.117Z"
+          "lastSyncedAt": "2026-12-07T05:38:57.387Z"
         },
         {
           "id": "cl13",
@@ -1109,7 +1110,7 @@
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%B0%9C%ED%82%A4%EB%A6%AC%20GL360%20ARGB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%B0%9C%ED%82%A4%EB%A6%AC%20GL360%20ARGB",
-          "lastSyncedAt": "2026-12-06T16:45:25.659Z"
+          "lastSyncedAt": "2026-12-07T05:38:57.939Z"
         },
         {
           "id": "cl14",
@@ -1122,7 +1123,7 @@
           "danawaPrice": 380000,
           "danawaUrl": "https://search.danawa.com/?query=NZXT%20Kraken%20Elite%20360%20RGB&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=NZXT%20Kraken%20Elite%20360%20RGB",
-          "lastSyncedAt": "2026-12-06T16:45:26.199Z"
+          "lastSyncedAt": "2026-12-07T05:38:58.486Z"
         }
       ]
     },
@@ -1138,7 +1139,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20500W",
           "danawaPrice": 48000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20500W&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:26.744Z"
+          "lastSyncedAt": "2026-12-07T05:38:59.027Z"
         },
         {
           "id": "psu6",
@@ -1149,7 +1150,7 @@
           "danawaPrice": 43000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%9E%98%EB%A7%8C%20EcoMax%20600W&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%9E%98%EB%A7%8C%20EcoMax%20600W",
-          "lastSyncedAt": "2026-12-06T16:45:27.281Z"
+          "lastSyncedAt": "2026-12-07T05:38:59.573Z"
         },
         {
           "id": "psu7",
@@ -1160,7 +1161,7 @@
           "danawaPrice": 58000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20%ED%92%80%EC%B2%B4%EC%9D%B8%EC%A7%80%20600W&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20%ED%92%80%EC%B2%B4%EC%9D%B8%EC%A7%80%20600W",
-          "lastSyncedAt": "2026-12-06T16:45:27.819Z"
+          "lastSyncedAt": "2026-12-07T05:39:00.121Z"
         },
         {
           "id": "psu8",
@@ -1171,7 +1172,7 @@
           "danawaPrice": 66000,
           "danawaUrl": "https://search.danawa.com/?query=FSP%20HYPER%20K%20PRO%20650W&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=FSP%20HYPER%20K%20PRO%20650W",
-          "lastSyncedAt": "2026-12-06T16:45:28.361Z"
+          "lastSyncedAt": "2026-12-07T05:39:00.661Z"
         },
         {
           "id": "psu2",
@@ -1182,7 +1183,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8B%9C%EC%86%8C%EB%8B%89%20FOCUS%20GX-650W",
           "danawaPrice": 120000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8B%9C%EC%86%8C%EB%8B%89%20GX-650W&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:28.955Z"
+          "lastSyncedAt": "2026-12-07T05:39:01.271Z"
         },
         {
           "id": "psu9",
@@ -1193,7 +1194,7 @@
           "danawaPrice": 110000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20750W%20%EA%B3%A8%EB%93%9C&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Classic%20II%20750W%20%EA%B3%A8%EB%93%9C",
-          "lastSyncedAt": "2026-12-06T16:45:29.496Z"
+          "lastSyncedAt": "2026-12-07T05:39:01.810Z"
         },
         {
           "id": "psu10",
@@ -1204,7 +1205,7 @@
           "danawaPrice": 135000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8B%9C%EC%86%8C%EB%8B%89%20GX-750%20%EA%B3%A8%EB%93%9C&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8B%9C%EC%86%8C%EB%8B%89%20FOCUS%20GX-750%20%EA%B3%A8%EB%93%9C",
-          "lastSyncedAt": "2026-12-06T16:45:30.057Z"
+          "lastSyncedAt": "2026-12-07T05:39:02.403Z"
         },
         {
           "id": "psu3",
@@ -1215,7 +1216,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%BB%A4%EC%84%B8%EC%96%B4%20RM850e%20850W%20ATX%203.0",
           "danawaPrice": 155000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%BB%A4%EC%84%B8%EC%96%B4%20RM850e%20850W%20ATX%203.0&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:30.752Z"
+          "lastSyncedAt": "2026-12-07T05:39:02.950Z"
         },
         {
           "id": "psu11",
@@ -1226,7 +1227,7 @@
           "danawaPrice": 175000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8B%9C%EC%86%8C%EB%8B%89%20GX-850%20ATX%203.0&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8B%9C%EC%86%8C%EB%8B%89%20FOCUS%20GX-850%20ATX%203.0",
-          "lastSyncedAt": "2026-12-06T16:45:31.325Z"
+          "lastSyncedAt": "2026-12-07T05:39:03.535Z"
         },
         {
           "id": "psu12",
@@ -1237,7 +1238,7 @@
           "danawaPrice": 220000,
           "danawaUrl": "https://search.danawa.com/?query=FSP%20Hydro%20G%20PRO%201000W%20ATX%203.0&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=FSP%20Hydro%20G%20PRO%201000W%20ATX%203.0",
-          "lastSyncedAt": "2026-12-06T16:45:31.870Z"
+          "lastSyncedAt": "2026-12-07T05:39:04.080Z"
         },
         {
           "id": "psu4",
@@ -1248,7 +1249,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%8B%9C%EC%86%8C%EB%8B%89%20VERTEX%20GX-1000%20ATX%203.0",
           "danawaPrice": 275000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%8B%9C%EC%86%8C%EB%8B%89%20VERTEX%20GX-1000%20ATX%203.0&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:32.417Z"
+          "lastSyncedAt": "2026-12-07T05:39:04.624Z"
         },
         {
           "id": "psu5",
@@ -1259,7 +1260,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=SuperFlower%20SF-1300F14XG%20%ED%94%8C%EB%9E%98%ED%8B%B0%EB%84%98",
           "danawaPrice": 340000,
           "danawaUrl": "https://search.danawa.com/?query=SuperFlower%20SF-1300F14XG%20%ED%94%8C%EB%9E%98%ED%8B%B0%EB%84%98&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:32.961Z"
+          "lastSyncedAt": "2026-12-07T05:39:05.182Z"
         }
       ]
     },
@@ -1280,7 +1281,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%95%B1%EC%BD%94%20NCORE%20%EB%AF%B8%EB%8B%88%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
           "danawaPrice": 32000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%95%B1%EC%BD%94%20NCORE%20%EB%AF%B8%EB%8B%88%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:33.506Z"
+          "lastSyncedAt": "2026-12-07T05:39:05.734Z"
         },
         {
           "id": "case5",
@@ -1297,7 +1298,7 @@
           "danawaPrice": 42000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%9E%98%EB%A7%8C%20i3%20NEO%20%EB%AF%B8%EB%93%A4%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%9E%98%EB%A7%8C%20i3%20NEO%20%EB%AF%B8%EB%93%A4%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:34.042Z"
+          "lastSyncedAt": "2026-12-07T05:39:06.292Z"
         },
         {
           "id": "case6",
@@ -1314,7 +1315,7 @@
           "danawaPrice": 46000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Master%20M60%20%EB%A9%94%EC%89%AC%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EB%8B%89%EC%8A%A4%20Master%20M60%20%EB%A9%94%EC%89%AC%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:34.586Z"
+          "lastSyncedAt": "2026-12-07T05:39:06.841Z"
         },
         {
           "id": "case2",
@@ -1331,7 +1332,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=darkFlash%20DK352%20%EB%AF%B8%EB%93%A4%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
           "danawaPrice": 55000,
           "danawaUrl": "https://search.danawa.com/?query=darkFlash%20DK352%20%EB%AF%B8%EB%93%A4%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:35.124Z"
+          "lastSyncedAt": "2026-12-07T05:39:07.383Z"
         },
         {
           "id": "case7",
@@ -1348,7 +1349,7 @@
           "danawaPrice": 59000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%95%B1%EC%BD%94%20G40%20%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98%20%ED%99%94%EC%9D%B4%ED%8A%B8%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%95%B1%EC%BD%94%20G40%20%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98%20%ED%99%94%EC%9D%B4%ED%8A%B8%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:35.665Z"
+          "lastSyncedAt": "2026-12-07T05:39:07.924Z"
         },
         {
           "id": "case8",
@@ -1364,7 +1365,7 @@
           "danawaPrice": 68000,
           "danawaUrl": "https://search.danawa.com/?query=3RSYS%20S401%20Quiet%20%EC%96%B4%ED%95%AD%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=3RSYS%20S401%20Quiet%20%EC%96%B4%ED%95%AD%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:36.213Z"
+          "lastSyncedAt": "2026-12-07T05:39:08.468Z"
         },
         {
           "id": "case4",
@@ -1380,7 +1381,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%A1%B4%EC%8A%A4%EB%B3%B4%20D31%20%ED%8C%8C%EB%85%B8%EB%9D%BC%EB%A7%88%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
           "danawaPrice": 85000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%A1%B4%EC%8A%A4%EB%B3%B4%20D31%20%ED%8C%8C%EB%85%B8%EB%9D%BC%EB%A7%88%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:36.756Z"
+          "lastSyncedAt": "2026-12-07T05:39:09.013Z"
         },
         {
           "id": "case9",
@@ -1397,7 +1398,7 @@
           "danawaPrice": 95000,
           "danawaUrl": "https://search.danawa.com/?query=darkFlash%20DLX21%20MESH%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=darkFlash%20DLX21%20MESH%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:37.438Z"
+          "lastSyncedAt": "2026-12-07T05:39:09.554Z"
         },
         {
           "id": "case10",
@@ -1414,7 +1415,7 @@
           "danawaPrice": 145000,
           "danawaUrl": "https://search.danawa.com/?query=%EC%95%88%ED%85%8D%20C8%20MESH%20%EC%BB%A4%EB%B8%8C%EB%93%9C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EC%95%88%ED%85%8D%20C8%20MESH%20%EC%BB%A4%EB%B8%8C%EB%93%9C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:37.986Z"
+          "lastSyncedAt": "2026-12-07T05:39:10.332Z"
         },
         {
           "id": "case11",
@@ -1431,7 +1432,7 @@
           "danawaPrice": 155000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%AA%AC%ED%85%8D%20KING%2095%20PRO%20%EC%96%B4%ED%95%AD%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%AA%AC%ED%85%8D%20KING%2095%20PRO%20%EC%96%B4%ED%95%AD%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:38.529Z"
+          "lastSyncedAt": "2026-12-07T05:39:10.880Z"
         },
         {
           "id": "case3",
@@ -1448,7 +1449,7 @@
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A6%AC%EC%95%88%EB%A6%AC%20O11D%20EVO%20RGB%20%EB%B9%85%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
           "danawaPrice": 245000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A6%AC%EC%95%88%EB%A6%AC%20O11D%20EVO%20RGB%20%EB%B9%85%ED%83%80%EC%9B%8C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
-          "lastSyncedAt": "2026-12-06T16:45:39.084Z"
+          "lastSyncedAt": "2026-12-07T05:39:11.428Z"
         },
         {
           "id": "case12",
@@ -1465,7 +1466,7 @@
           "danawaPrice": 210000,
           "danawaUrl": "https://search.danawa.com/?query=Fractal%20Design%20North%20%EC%9A%B0%EB%93%9C%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=Fractal%20Design%20North%20%EC%9A%B0%EB%93%9C%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:39.624Z"
+          "lastSyncedAt": "2026-12-07T05:39:11.971Z"
         },
         {
           "id": "case13",
@@ -1482,7 +1483,7 @@
           "danawaPrice": 215000,
           "danawaUrl": "https://search.danawa.com/?query=%EB%A6%AC%EC%95%88%EB%A6%AC%20O11%20Vision%203%EB%A9%B4%20%EC%9C%A0%EB%A6%AC%20%EC%BC%80%EC%9D%B4%EC%8A%A4&tab=main",
           "buyUrl": "https://link.coupang.com/re/AFFSRP?lptag=AF6914951&pageKey=%EB%A6%AC%EC%95%88%EB%A6%AC%20O11%20Vision%203%EB%A9%B4%20%EC%9C%A0%EB%A6%AC%20%EC%BC%80%EC%9D%B4%EC%8A%A4",
-          "lastSyncedAt": "2026-12-06T16:45:40.175Z"
+          "lastSyncedAt": "2026-12-07T05:39:12.517Z"
         }
       ]
     }
