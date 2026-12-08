@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 export type AppId =
+  | "apptech-hub"
   | "world-art"
   | "face-fit"
   | "gohyang-gift"
@@ -59,6 +60,16 @@ interface MiniAppMeta {
 }
 
 const APPS: MiniAppMeta[] = [
+  {
+    id: "apptech-hub",
+    title: "앱테크 정보통 (루틴 & 수익 계산기)",
+    category: "직장인/재테크",
+    badge: { text: "신규 런칭", variant: "blue" },
+    desc: "만보기·출석·설문·영수증 실전 앱테크 18종 시급 효율 비교, 매일 출석 체크리스트 & 맞춤 월 수익 계산!",
+    iconBg: "bg-blue-600",
+    icon: <Coins className="w-5 h-5 text-white" />,
+    revenueType: "보상형 시크릿 공략 + 챌린지 트래커 990원",
+  },
   {
     id: "world-art",
     title: "월드아트맵 (세계지도 미술관 투어)",
