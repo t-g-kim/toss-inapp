@@ -410,18 +410,18 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
       <div className="sticky top-14 z-30 bg-white/95 backdrop-blur-md border-b border-toss-border/60 px-4 py-2">
         <div className="max-w-lg mx-auto grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
           {[
-            { id: "explore" as TabType, label: "인기 탐색", icon: <Coins className="w-3.5 h-3.5" /> },
+            { id: "explore" as TabType, label: "인기 탐색", icon: <Coins className="w-3.5 h-3.5 shrink-0" /> },
             {
               id: "routine" as TabType,
-              label: `내 루틴 (${routineStats.completedCount}/${routineItems.length})`,
-              icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+              label: `내 루틴 ${routineStats.completedCount}/${routineItems.length}`,
+              icon: <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />,
             },
-            { id: "calculator" as TabType, label: "수익 계산기", icon: <Calculator className="w-3.5 h-3.5" /> },
+            { id: "calculator" as TabType, label: "수익 계산기", icon: <Calculator className="w-3.5 h-3.5 shrink-0" /> },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition ${
+              className={`flex items-center justify-center gap-1 py-2 px-1 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                 activeTab === tab.id
                   ? "bg-white text-toss-blue shadow-sm"
                   : "text-toss-subtext hover:text-toss-text"
@@ -903,17 +903,17 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
         {activeTab === "calculator" && (
           <>
             {/* Interactive Time Slider Card */}
-            <TossCard padding="lg" className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-extrabold text-toss-text">
+            <TossCard padding="md" className="space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-[15px] font-extrabold text-toss-text leading-snug break-keep">
                     ⏱️ 하루 투자 시간 맞춤 계산기
                   </h3>
-                  <p className="text-xs text-toss-muted mt-0.5">
+                  <p className="text-xs text-toss-muted mt-0.5 leading-relaxed break-keep">
                     내 여유 시간에 딱 맞는 최고 효율 조합을 자동 추천해요
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-xl bg-blue-50 text-toss-blue font-black text-base">
+                <span className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-blue-50 text-toss-blue font-black text-sm border border-blue-100">
                   {dailyBudgetMinutes}분
                 </span>
               </div>
@@ -926,69 +926,100 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                   step={1}
                   value={dailyBudgetMinutes}
                   onChange={(e) => setDailyBudgetMinutes(Number(e.target.value))}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full h-2 accent-blue-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] text-toss-muted font-medium mt-1">
-                  <span>3분 (초간단)</span>
-                  <span>10분 (직장인)</span>
-                  <span>20분 (알뜰)</span>
-                  <span>30분 (풀코스)</span>
+                <div className="grid grid-cols-4 gap-1.5 mt-2.5">
+                  {[
+                    { min: 3, label: "초간단" },
+                    { min: 10, label: "직장인" },
+                    { min: 20, label: "알뜰" },
+                    { min: 30, label: "풀코스" },
+                  ].map((opt) => {
+                    const active = dailyBudgetMinutes === opt.min;
+                    return (
+                      <button
+                        key={opt.min}
+                        type="button"
+                        onClick={() => setDailyBudgetMinutes(opt.min)}
+                        className={`py-1.5 px-1 rounded-xl text-center border transition ${
+                          active
+                            ? "bg-blue-50 border-blue-300 text-toss-blue"
+                            : "bg-slate-50 border-slate-200/70 text-toss-subtext hover:bg-slate-100"
+                        }`}
+                      >
+                        <span className="block text-xs font-extrabold whitespace-nowrap">
+                          {opt.min}분
+                        </span>
+                        <span className="block text-[10px] opacity-80 whitespace-nowrap">
+                          {opt.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Preference Chips */}
-              <div className="flex gap-2 flex-wrap pt-1">
+              <div className="grid grid-cols-3 gap-1.5 pt-1">
                 <button
+                  type="button"
                   onClick={() => setPreferCashOnly((v) => !v)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition flex items-center justify-center gap-1 ${
                     preferCashOnly
-                      ? "bg-emerald-600 text-white border-emerald-600"
-                      : "bg-slate-50 text-toss-subtext border-toss-border"
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                      : "bg-slate-50 text-toss-subtext border-toss-border/80"
                   }`}
                 >
-                  💵 현금 출금만 추천
+                  <span>💵</span>
+                  <span>현금출금만</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setAllowWalk((v) => !v)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition flex items-center justify-center gap-1 ${
                     allowWalk
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-slate-50 text-toss-subtext border-toss-border"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                      : "bg-slate-50 text-toss-subtext border-toss-border/80"
                   }`}
                 >
-                  👟 만보기 포함
+                  <span>👟</span>
+                  <span>만보기 포함</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setAllowSurvey((v) => !v)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition flex items-center justify-center gap-1 ${
                     allowSurvey
-                      ? "bg-violet-600 text-white border-violet-600"
-                      : "bg-slate-50 text-toss-subtext border-toss-border"
+                      ? "bg-violet-600 text-white border-violet-600 shadow-xs"
+                      : "bg-slate-50 text-toss-subtext border-toss-border/80"
                   }`}
                 >
-                  📋 설문조사 포함
+                  <span>📋</span>
+                  <span>설문 포함</span>
                 </button>
               </div>
             </TossCard>
 
             {/* Result Summary Card */}
             <TossCard
-              padding="lg"
+              padding="md"
               className="bg-gradient-to-br from-emerald-600 via-teal-600 to-blue-700 text-white border-0"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-100 flex items-center gap-1">
-                  <TrendingUp className="w-4 h-4" />
-                  시급 효율 최적화 조합 ({recommendedPortfolio.picked.length}개 앱)
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-emerald-100 flex items-center gap-1 min-w-0 truncate">
+                  <TrendingUp className="w-4 h-4 shrink-0" />
+                  <span className="truncate">
+                    시급 효율 조합 ({recommendedPortfolio.picked.length}개 앱)
+                  </span>
                 </span>
-                <span className="text-[11px] bg-white/15 px-2 py-0.5 rounded-full font-bold">
+                <span className="shrink-0 whitespace-nowrap text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full font-bold">
                   실제 {recommendedPortfolio.usedMinutes}분/일
                 </span>
               </div>
 
               <div className="mt-3">
                 <p className="text-xs text-emerald-100">예상 월 평균 수익</p>
-                <h2 className="text-3xl font-black mt-0.5">
+                <h2 className="text-3xl font-black tracking-tight mt-0.5">
                   월 {recommendedPortfolio.avgMonthly.toLocaleString()}원
                 </h2>
                 <p className="text-xs text-emerald-100 mt-1">
@@ -998,23 +1029,23 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
               </div>
 
               <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/15 text-center">
-                <div className="bg-white/10 rounded-xl p-2">
-                  <p className="text-[10px] text-emerald-100">연간 누적</p>
-                  <p className="text-xs font-black mt-0.5">
+                <div className="bg-white/10 rounded-xl py-2 px-1.5">
+                  <p className="text-[10px] text-emerald-100 whitespace-nowrap">연간 누적</p>
+                  <p className="text-xs font-black mt-0.5 whitespace-nowrap">
                     {(recommendedPortfolio.annualAvg / 10000).toFixed(1)}만원
                   </p>
                 </div>
-                <div className="bg-white/10 rounded-xl p-2">
-                  <p className="text-[10px] text-emerald-100 flex items-center justify-center gap-0.5">
-                    <Coffee className="w-3 h-3" /> 아메리카노
+                <div className="bg-white/10 rounded-xl py-2 px-1.5">
+                  <p className="text-[10px] text-emerald-100 flex items-center justify-center gap-0.5 whitespace-nowrap">
+                    <Coffee className="w-3 h-3 shrink-0" /> 아메리카노
                   </p>
-                  <p className="text-xs font-black mt-0.5">
+                  <p className="text-xs font-black mt-0.5 whitespace-nowrap">
                     매달 {recommendedPortfolio.coffeeCups}잔
                   </p>
                 </div>
-                <div className="bg-white/10 rounded-xl p-2">
-                  <p className="text-[10px] text-emerald-100">시급 환산</p>
-                  <p className="text-xs font-black mt-0.5">
+                <div className="bg-white/10 rounded-xl py-2 px-1.5">
+                  <p className="text-[10px] text-emerald-100 whitespace-nowrap">시급 환산</p>
+                  <p className="text-xs font-black mt-0.5 whitespace-nowrap">
                     {recommendedPortfolio.hourlyWage.toLocaleString()}원
                   </p>
                 </div>
@@ -1026,12 +1057,12 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                   <div
                     key={item.id}
                     onClick={() => setSelectedItem(item)}
-                    className="flex items-center justify-between bg-white/10 hover:bg-white/15 rounded-xl px-3 py-2 text-xs cursor-pointer transition"
+                    className="flex items-center justify-between gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-3 py-2 text-xs cursor-pointer transition"
                   >
-                    <span className="font-bold truncate">
+                    <span className="font-bold min-w-0 flex-1 truncate">
                       {item.emoji} {item.name}
                     </span>
-                    <span className="text-emerald-100 font-semibold shrink-0 ml-2">
+                    <span className="text-emerald-100 font-semibold shrink-0 whitespace-nowrap">
                       {item.dailyMinutes}분 · 약 {getAvgMonthly(item).toLocaleString()}원
                     </span>
                   </div>
@@ -1054,24 +1085,26 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
             </TossCard>
 
             {/* Rewarded Ad Unlockable Secret Guide */}
-            <TossCard padding="lg" className="border-blue-200/80 bg-blue-50/40">
+            <TossCard padding="md" className="border-blue-200/80 bg-blue-50/40">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                     {secretUnlocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                   </div>
-                  <div>
-                    <h4 className="text-sm font-extrabold text-toss-text">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-extrabold text-toss-text leading-snug break-keep">
                       2026 앱테크 고수 시크릿 4대 공략
                     </h4>
-                    <p className="text-[11px] text-toss-subtext">
+                    <p className="text-[11px] text-toss-subtext mt-0.5 break-keep">
                       만보기 4중 적립 · 영수증 2중 파밍 · 세금 팩트체크
                     </p>
                   </div>
                 </div>
-                <TossBadge variant={secretUnlocked ? "green" : "blue"} size="sm">
-                  {secretUnlocked ? "열람 중" : "무료"}
-                </TossBadge>
+                <div className="shrink-0">
+                  <TossBadge variant={secretUnlocked ? "green" : "blue"} size="sm">
+                    {secretUnlocked ? "열람 중" : "무료"}
+                  </TossBadge>
+                </div>
               </div>
 
               {secretUnlocked ? (
@@ -1097,16 +1130,16 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
 
             {/* TossPay Optional Pro Pack */}
             <TossCard padding="md" className="bg-white">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                     <Award className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-extrabold text-toss-text">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-xs font-extrabold text-toss-text leading-snug break-keep">
                       월 10만원 챌린지 정밀 수익 트래커팩
                     </h4>
-                    <p className="text-[11px] text-toss-muted mt-0.5">
+                    <p className="text-[11px] text-toss-muted mt-0.5 break-keep">
                       {proPackUnlocked
                         ? "✅ 구매 완료! 고수용 체크표가 활성화되었습니다."
                         : "카테고리별 월별 정산표 + 이벤트 캘린더 가이드"}
@@ -1114,11 +1147,13 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                   </div>
                 </div>
                 {proPackUnlocked ? (
-                  <TossBadge variant="green">소장 중</TossBadge>
+                  <div className="shrink-0">
+                    <TossBadge variant="green">소장 중</TossBadge>
+                  </div>
                 ) : (
                   <button
                     onClick={() => setIsPayModalOpen(true)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0 active:scale-95 transition"
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0 whitespace-nowrap active:scale-95 transition"
                   >
                     990원
                   </button>
