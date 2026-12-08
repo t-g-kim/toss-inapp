@@ -919,16 +919,25 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
               </div>
 
               <div>
-                <input
-                  type="range"
-                  min={3}
-                  max={30}
-                  step={1}
-                  value={dailyBudgetMinutes}
-                  onChange={(e) => setDailyBudgetMinutes(Number(e.target.value))}
-                  className="w-full h-2 accent-blue-600 cursor-pointer"
-                />
-                <div className="grid grid-cols-4 gap-1.5 mt-2.5">
+                <div className="py-2">
+                  <input
+                    type="range"
+                    min={3}
+                    max={30}
+                    step={1}
+                    value={dailyBudgetMinutes}
+                    onChange={(e) => setDailyBudgetMinutes(Number(e.target.value))}
+                    style={{
+                      background: `linear-gradient(to right, #3182f6 0%, #3182f6 ${
+                        ((dailyBudgetMinutes - 3) / (30 - 3)) * 100
+                      }%, #e5e8eb ${
+                        ((dailyBudgetMinutes - 3) / (30 - 3)) * 100
+                      }%, #e5e8eb 100%)`,
+                    }}
+                    className="w-full h-2 rounded-full cursor-pointer block"
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 mt-2">
                   {[
                     { min: 3, label: "초간단" },
                     { min: 10, label: "직장인" },
