@@ -58,6 +58,135 @@ export interface AppTechItem {
   isHot?: boolean;
 }
 
+export interface AppTechAccessGuide {
+  menuPath: string; // 앱 내 정확한 메뉴 접속 경로
+  resetTip: string; // 마감 / 리셋 타이밍 팁
+  officialUrl: string; // 공식 안내/접속 URL
+  appStoreName: string; // 앱스토어 / 플레이스토어 검색 앱명
+}
+
+export const APPTECH_ACCESS_GUIDES: Record<string, AppTechAccessGuide> = {
+  "toss-benefit": {
+    menuPath: "토스 앱 → 하단 [혜택] → [만보기] · [버튼 누르기] · [행운복권]",
+    resetTip: "매일 자정(24:00) 걸음 수·일일 미션 초기화",
+    officialUrl: "https://toss.im",
+    appStoreName: "토스 (Toss)",
+  },
+  "monimo-walk": {
+    menuPath: "모니모 앱 → [투데이] → [기상/걷기 챌린지] · [출석체크] → [젤리 교환]",
+    resetTip: "기상 인증 06:00~07:30 · 매월 1일 신규 챌린지 신청 필수",
+    officialUrl: "https://www.monimo.com",
+    appStoreName: "모니모 (monimo)",
+  },
+  "naver-pay-click": {
+    menuPath: "네이버페이 앱 → 하단 [혜택] → [클릭 적립] · [매일 출석체크]",
+    resetTip: "매일 00:00 출석 리셋 · 클릭형 광고는 수시 신규 오픈",
+    officialUrl: "https://new-m.pay.naver.com",
+    appStoreName: "네이버페이",
+  },
+  "naver-myplace": {
+    menuPath: "네이버 앱 → [MY플레이스] → [영수증 리뷰] → [결제 내역 불러오기]",
+    resetTip: "일 최대 5건 인증 가능 · 결제 후 1개월 이내 등록 권장",
+    officialUrl: "https://m.place.naver.com/my",
+    appStoreName: "네이버 (MY플레이스)",
+  },
+  "wrist-doctor-9988": {
+    menuPath: "손목닥터9988 앱 → [홈] → [걸음수 포인트 받기] → [서울페이 전환]",
+    resetTip: "당일 8,000보 달성 후 자정 전 앱 실행 동기화 권장",
+    officialUrl: "https://onhealth.seoul.go.kr",
+    appStoreName: "손목닥터9988+",
+  },
+  "embrain-panel": {
+    menuPath: "패널파워 앱 → [조사 참여] → [진행 중인 설문] → [적립금 계좌이체]",
+    resetTip: "인기 설문은 알림 후 1~2시간 내 조기 마감(푸시 알림 켜기)",
+    officialUrl: "https://www.panel.co.kr",
+    appStoreName: "엠브레인 패널파워",
+  },
+  "kb-starbanking": {
+    menuPath: "KB스타뱅킹 앱 → [혜택] → [별별출석] · [오늘의 퀴즈] · [KB매일걷기]",
+    resetTip: "매일 00:00 출석·퀴즈 리셋 · 주간/월간 개근 보너스 자동 지급",
+    officialUrl: "https://www.kbstar.com",
+    appStoreName: "KB스타뱅킹",
+  },
+  "shinhan-solpay": {
+    menuPath: "신한 SOL페이 앱 → [혜택] → [출석체크] · [OX퀴즈] · [쏠퀴즈]",
+    resetTip: "매일 00:00 리셋 · 마이신한포인트 1P부터 계좌 전환 가능",
+    officialUrl: "https://www.shinhancard.com",
+    appStoreName: "신한 SOL페이",
+  },
+  "balso-income": {
+    menuPath: "발로소득 앱 → [홈] → [걸음 수령] → [챌린지] → [일상 인증하기]",
+    resetTip: "매주 월요일 일상지원금 지급 · 자정 전 걸음 코인 수령 필수",
+    officialUrl: "https://balso.io",
+    appStoreName: "발로소득",
+  },
+  cashwalk: {
+    menuPath: "캐시워크 앱 → [홈] → [보물상자 100회 터치] → [돈버는퀴즈]",
+    resetTip: "매일 23:59 전 보물상자 미수령 시 당일 걸음 캐시 소멸",
+    officialUrl: "https://cashwalk.com",
+    appStoreName: "캐시워크",
+  },
+  "cashdoc-quiz": {
+    menuPath: "캐시닥 앱 → [홈] → [용돈퀴즈] · [캐시로또] → [가계부/건강 연동]",
+    resetTip: "용돈퀴즈 오전 10시~오후 수시 출제 · 자정 전 캐시로또 수령",
+    officialUrl: "https://cashdoc.me",
+    appStoreName: "캐시닥",
+  },
+  "okcashbag-oquiz": {
+    menuPath: "OK캐쉬백 앱 → [오퀴즈] → [정각 퀴즈 참여] · [출석체크]",
+    resetTip: "오전 10시~오후 8시 정각 오픈 (선착순 마감 주의)",
+    officialUrl: "https://www.okcashbag.com",
+    appStoreName: "OK캐쉬백",
+  },
+  heypoll: {
+    menuPath: "헤이폴 앱 → [홈] → [출석체크] → [투표] · [서베이] → [포인트 전환]",
+    resetTip: "매일 00:00 출석 리셋 · 100P 이상 즉시 OK캐쉬백 전환",
+    officialUrl: "https://www.heypoll.co.kr",
+    appStoreName: "헤이폴 (Heypoll)",
+  },
+  surveylink: {
+    menuPath: "서베이링크 앱/웹 → [설문조사] → [참여 가능 설문] → [현금 이체]",
+    resetTip: "5,000원 이상 누적 시 정산 신청 (푸시 알림으로 빠른 참여)",
+    officialUrl: "https://www.surveylink.co.kr",
+    appStoreName: "서베이링크",
+  },
+  "cashcow-receipt": {
+    menuPath: "캐시카우 앱 → [영수증 적립] → [영수증 촬영] → [현금 출금 신청]",
+    resetTip: "결제일 기준 7~14일 이내 영수증만 인정 (장보기 직후 촬영 추천)",
+    officialUrl: "https://www.cashcow.co.kr",
+    appStoreName: "캐시카우",
+  },
+  "hpoint-hyundai": {
+    menuPath: "H.Point 앱 → [혜택] → [출석룰렛] · [오늘의 퀴즈] · [포인트워크]",
+    resetTip: "매일 00:00 룰렛·퀴즈 리셋 · 걸음 젤리는 당일 교환 권장",
+    officialUrl: "https://www.h-point.co.kr",
+    appStoreName: "H.Point (현대백화점)",
+  },
+  "kakaopay-benefit": {
+    menuPath: "카카오톡 → [더보기(···)] → [페이] → [혜택] → [출석체크 · 매일 모으기]",
+    resetTip: "매일 00:00 출석 리셋 · 결제 리워드(알 모으기)는 7일 내 개봉",
+    officialUrl: "https://www.kakaopay.com",
+    appStoreName: "카카오페이 (카카오톡 내)",
+  },
+  "challengers-habit": {
+    menuPath: "챌린저스 앱 → [참가 중] → [오늘의 챌린지] → [인증샷 촬영]",
+    resetTip: "각 챌린지 지정 인증 시간 엄수 (미인증 시 달성률 하락)",
+    officialUrl: "https://www.chlngers.com",
+    appStoreName: "챌린저스",
+  },
+};
+
+export function getAccessGuide(itemId: string): AppTechAccessGuide {
+  return (
+    APPTECH_ACCESS_GUIDES[itemId] || {
+      menuPath: "해당 앱 실행 → [혜택/이벤트] 탭 → 일일 미션 수행",
+      resetTip: "매일 자정(24:00) 전 당일 리워드 수령 권장",
+      officialUrl: "https://toss.im",
+      appStoreName: "공식 앱",
+    }
+  );
+}
+
 export const APPTECH_ITEMS: AppTechItem[] = [
   {
     id: "toss-benefit",

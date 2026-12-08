@@ -19,6 +19,7 @@ import {
   getAvgMonthly,
   getHourlyEfficiency,
   getEfficiencyGrade,
+  getAccessGuide,
   getTodayKey,
   getYesterdayKey,
 } from "./data";
@@ -38,6 +39,8 @@ import {
   Wallet,
   X,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Lock,
   Unlock,
   Coffee,
@@ -48,6 +51,10 @@ import {
   Moon,
   Sunrise,
   ListChecks,
+  Navigation,
+  ExternalLink,
+  Copy,
+  BookOpen,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -174,6 +181,9 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [proPackUnlocked, setProPackUnlocked] = useState(false);
 
+  // Routine inline guide accordion state
+  const [expandedGuideIds, setExpandedGuideIds] = useState<string[]>([]);
+
   // Toast feedback
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -182,6 +192,29 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
     setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? null : prev));
     }, 2200);
+  };
+
+  const toggleGuide = (id: string) => {
+    setExpandedGuideIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleAllGuides = () => {
+    if (expandedGuideIds.length >= routineIds.length && routineIds.length > 0) {
+      setExpandedGuideIds([]);
+    } else {
+      setExpandedGuideIds([...routineIds]);
+    }
+  };
+
+  const copyMenuPath = async (appName: string, menuPath: string) => {
+    try {
+      await navigator.clipboard.writeText(`${appName}: ${menuPath}`);
+      showToast("📋 접속 경로를 클립보드에 복사했어요!");
+    } catch {
+      showToast(`📍 ${menuPath}`);
+    }
   };
 
   // Sync localStorage
@@ -808,6 +841,26 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
               </TossCard>
             ) : (
               <div className="space-y-4">
+                {/* All Guides Toggle Strip */}
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-bold text-toss-subtext flex items-center gap-1">
+                    <Navigation className="w-3.5 h-3.5 text-toss-blue" />
+                    앱별 접속 경로 & 실행 가이드
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleAllGuides}
+                    className="text-[11px] font-bold text-toss-blue bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1"
+                  >
+                    <BookOpen className="w-3 h-3" />
+                    <span>
+                      {expandedGuideIds.length >= routineIds.length && routineIds.length > 0
+                        ? "가이드 모두 접기"
+                        : "가이드 모두 펼치기"}
+                    </span>
+                  </button>
+                </div>
+
                 {groupedRoutine.map(({ slot, items }) => {
                   const meta = TIME_SLOT_META[slot];
                   return (
@@ -820,10 +873,12 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                         <span className="text-[11px] text-toss-muted">{meta.sub}</span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         {items.map((item) => {
                           const checked = dailyChecks.checkedIds.includes(item.id);
                           const dailyEst = Math.round(getAvgMonthly(item) / 30);
+                          const guide = getAccessGuide(item.id);
+                          const isExpanded = expandedGuideIds.includes(item.id);
 
                           return (
                             <TossCard
@@ -833,10 +888,11 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                                 checked ? "bg-emerald-50/50 border-emerald-200/80" : "bg-white"
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center justify-between gap-2">
                                 <button
+                                  type="button"
                                   onClick={() => toggleDailyCheck(item.id)}
-                                  className="flex items-center gap-3 text-left flex-1 min-w-0 active:scale-[0.99] transition"
+                                  className="flex items-center gap-2.5 text-left flex-1 min-w-0 active:scale-[0.99] transition"
                                 >
                                   {checked ? (
                                     <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
@@ -845,7 +901,7 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                                   )}
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="text-base">{item.emoji}</span>
+                                      <span className="text-base shrink-0">{item.emoji}</span>
                                       <p
                                         className={`text-sm font-bold truncate ${
                                           checked
@@ -865,12 +921,23 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
 
                                 <div className="flex items-center gap-1 shrink-0">
                                   <button
-                                    onClick={() => setSelectedItem(item)}
-                                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600"
+                                    type="button"
+                                    onClick={() => toggleGuide(item.id)}
+                                    className={`px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-0.5 transition ${
+                                      isExpanded
+                                        ? "bg-blue-600 text-white"
+                                        : "bg-blue-50 text-toss-blue hover:bg-blue-100"
+                                    }`}
                                   >
-                                    공략
+                                    <span>가이드</span>
+                                    {isExpanded ? (
+                                      <ChevronUp className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <ChevronDown className="w-3.5 h-3.5" />
+                                    )}
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={(e) => toggleRoutine(item.id, e)}
                                     className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition"
                                     title="루틴에서 제거"
@@ -879,6 +946,85 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                                   </button>
                                 </div>
                               </div>
+
+                              {/* Always-Visible Access Path Strip */}
+                              <div className="mt-2.5 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                                <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                                  <Navigation className="w-3.5 h-3.5 text-toss-blue shrink-0 mt-0.5" />
+                                  <p className="text-[11px] font-semibold text-slate-700 leading-snug break-keep">
+                                    {guide.menuPath}
+                                  </p>
+                                </div>
+                                <a
+                                  href={guide.officialUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="shrink-0 whitespace-nowrap inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-toss-blue text-[10px] font-extrabold text-toss-blue transition"
+                                >
+                                  <span>이동</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+
+                              {/* Expandable Step-by-Step Routine Guide Drawer */}
+                              {isExpanded && (
+                                <div className="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5 animate-fade-in">
+                                  {/* Reset / Deadline Tip */}
+                                  <div className="px-2.5 py-1.5 rounded-lg bg-amber-50/90 border border-amber-200/70 text-[11px] text-amber-900 flex items-start gap-1.5">
+                                    <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                    <span className="leading-snug break-keep">
+                                      <strong>마감/리셋:</strong> {guide.resetTip}
+                                    </span>
+                                  </div>
+
+                                  {/* 3-Step Checklist */}
+                                  <div className="space-y-1.5">
+                                    <p className="text-[11px] font-extrabold text-toss-text">
+                                      ✅ 오늘 실행 가이드 ({guide.appStoreName})
+                                    </p>
+                                    {item.howToSteps.map((step, idx) => (
+                                      <div
+                                        key={idx}
+                                        className="flex items-start gap-1.5 text-[11px] text-toss-subtext"
+                                      >
+                                        <span className="w-4 h-4 rounded-full bg-blue-100 text-toss-blue text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+                                          {idx + 1}
+                                        </span>
+                                        <span className="leading-relaxed break-keep">{step}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+
+                                  {/* Quick Action Footer */}
+                                  <div className="grid grid-cols-3 gap-1.5 pt-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => copyMenuPath(item.name, guide.menuPath)}
+                                      className="py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1 whitespace-nowrap transition"
+                                    >
+                                      <Copy className="w-3 h-3" />
+                                      <span>경로 복사</span>
+                                    </button>
+                                    <a
+                                      href={guide.officialUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="py-1.5 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-[11px] font-bold text-toss-blue flex items-center justify-center gap-1 whitespace-nowrap transition"
+                                    >
+                                      <ExternalLink className="w-3 h-3" />
+                                      <span>공식 안내</span>
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedItem(item)}
+                                      className="py-1.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-[11px] font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap transition"
+                                    >
+                                      <span>상세 정보</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                             </TossCard>
                           );
                         })}
@@ -1251,6 +1397,51 @@ export const AppTechHubApp: React.FC<AppTechHubAppProps> = ({ onBack }) => {
                 </p>
               </div>
             </div>
+
+            {/* Access Path & Quick Launch */}
+            {(() => {
+              const guide = getAccessGuide(selectedItem.id);
+              return (
+                <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                      <Navigation className="w-4 h-4 text-toss-blue shrink-0 mt-0.5" />
+                      <div className="text-xs min-w-0">
+                        <p className="font-extrabold text-toss-text">
+                          앱 내 접속 경로 ({guide.appStoreName})
+                        </p>
+                        <p className="text-blue-900 font-semibold mt-0.5 leading-snug break-keep">
+                          {guide.menuPath}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-600 flex items-start gap-1.5 pl-0.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                    <span className="break-keep">{guide.resetTip}</span>
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => copyMenuPath(selectedItem.name, guide.menuPath)}
+                      className="py-2 px-2.5 rounded-xl bg-white border border-blue-200 hover:bg-blue-50 text-xs font-bold text-slate-700 flex items-center justify-center gap-1 transition"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>접속 경로 복사</span>
+                    </button>
+                    <a
+                      href={guide.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-2 px-2.5 rounded-xl bg-toss-blue hover:bg-toss-blueDark text-xs font-bold text-white flex items-center justify-center gap-1 transition"
+                    >
+                      <span>공식 페이지 이동</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Payout Condition */}
             <div className="p-3 rounded-2xl border border-toss-border/80 flex items-start gap-2.5">
