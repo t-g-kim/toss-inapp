@@ -595,6 +595,7 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
         backgroundColor: TDSColors.bgSecondary,
         color: TDSColors.textPrimary,
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif",
+        wordBreak: "keep-all",
         paddingBottom: "96px",
       }}
     >
@@ -625,13 +626,13 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
       <div
         style={{
           background: "#FFFFFF",
-          padding: "18px 20px 14px",
+          padding: "16px 16px 12px",
           borderBottom: `1px solid ${TDSColors.border}`,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "nowrap", overflow: "hidden" }}>
               {onBack && (
                 <button
                   type="button"
@@ -644,6 +645,8 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                     fontSize: "12px",
                     fontWeight: 700,
                     cursor: "pointer",
+                    flexShrink: 0,
+                    whiteSpace: "nowrap",
                   }}
                 >
                   ← 포털
@@ -653,19 +656,40 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 style={{
                   background: "#191F28",
                   color: "#FACC15",
-                  fontSize: "11px",
+                  fontSize: "10px",
                   fontWeight: 800,
-                  padding: "3px 8px",
+                  padding: "3px 7px",
                   borderRadius: "6px",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
                 WORLD ART MAP
               </span>
-              <span style={{ fontSize: "12px", color: TDSColors.textSecondary, fontWeight: 600 }}>
-                6대주 27대 미술관 · 38대 불멸의 명화
+              <span
+                style={{
+                  fontSize: "11px",
+                  color: TDSColors.textSecondary,
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                27대 미술관 · 38대 명화
               </span>
             </div>
-            <h1 style={{ fontSize: "22px", fontWeight: 800, margin: "6px 0 0", letterSpacing: "-0.4px" }}>
+            <h1
+              style={{
+                fontSize: "19px",
+                fontWeight: 800,
+                margin: "6px 0 0",
+                letterSpacing: "-0.4px",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
               월드아트맵 : 세계 미술관 투어
             </h1>
           </div>
@@ -678,25 +702,28 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
               background: "#F2F4F6",
               border: "none",
               borderRadius: "14px",
-              padding: "8px 12px",
+              padding: "7px 10px",
               cursor: "pointer",
               textAlign: "right",
+              flexShrink: 0,
             }}
           >
-            <div style={{ fontSize: "11px", color: "#6B7684", fontWeight: 700 }}>🛂 내 아트여권</div>
-            <div style={{ fontSize: "14px", color: "#3182F6", fontWeight: 800 }}>
+            <div style={{ fontSize: "10.5px", color: "#6B7684", fontWeight: 700, whiteSpace: "nowrap" }}>
+              🛂 내 아트여권
+            </div>
+            <div style={{ fontSize: "13px", color: "#3182F6", fontWeight: 800, whiteSpace: "nowrap", marginTop: "1px" }}>
               {visitedMuseums.length} / {MUSEUMS.length} 스탬프
             </div>
           </button>
         </div>
 
-        {/* 상단 네비게이션 5탭 */}
+        {/* 상단 네비게이션 5탭 (아이콘+라벨 2단 고정으로 360~430px 모바일 오버플로 제로) */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(5, 1fr)",
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
             gap: "4px",
-            marginTop: "14px",
+            marginTop: "12px",
             background: "#F2F4F6",
             padding: "4px",
             borderRadius: "14px",
@@ -704,12 +731,12 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
         >
           {(
             [
-              { id: "map", label: "🗺️ 세계지도" },
-              { id: "special", label: "🏛️ 기획·라이벌" },
-              { id: "archive", label: "🖼️ 명화도감" },
-              { id: "quiz", label: "🔨 옥션·진단" },
-              { id: "passport", label: "🛂 아트여권" },
-            ] as Array<{ id: TabType; label: string }>
+              { id: "map", icon: "🗺️", label: "세계지도" },
+              { id: "special", icon: "🏛️", label: "기획·라이벌" },
+              { id: "archive", icon: "🖼️", label: "명화도감" },
+              { id: "quiz", icon: "🔨", label: "옥션·진단" },
+              { id: "passport", icon: "🛂", label: "아트여권" },
+            ] as Array<{ id: TabType; icon: string; label: string }>
           ).map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -720,18 +747,25 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 style={{
                   border: "none",
                   borderRadius: "10px",
-                  padding: "9px 2px",
-                  fontSize: "12px",
+                  padding: "7px 2px",
+                  fontSize: "11px",
                   fontWeight: active ? 800 : 600,
                   background: active ? "#FFFFFF" : "transparent",
                   color: active ? "#191F28" : "#6B7684",
                   boxShadow: active ? "0 2px 6px rgba(0,0,0,0.08)" : "none",
                   cursor: "pointer",
                   transition: "all 0.15s ease",
-                  whiteSpace: "nowrap",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "2px",
+                  minWidth: 0,
+                  overflow: "hidden",
                 }}
               >
-                {tab.label}
+                <span style={{ fontSize: "14px", lineHeight: 1 }}>{tab.icon}</span>
+                <span style={{ whiteSpace: "nowrap", letterSpacing: "-0.3px" }}>{tab.label}</span>
               </button>
             );
           })}
@@ -964,14 +998,15 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                         border: "1px solid #CBD5E1",
                         background: "#FFFFFF",
                         borderRadius: "8px",
-                        padding: "4px 9px",
+                        padding: "4px 8px",
                         fontSize: "11px",
                         fontWeight: 800,
                         color: "#334155",
                         cursor: "pointer",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      ◀ 이전 미술관
+                      ◀ 이전
                     </button>
                     <button
                       type="button"
@@ -985,14 +1020,15 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                         border: "1px solid #CBD5E1",
                         background: "#FFFFFF",
                         borderRadius: "8px",
-                        padding: "4px 9px",
+                        padding: "4px 8px",
                         fontSize: "11px",
                         fontWeight: 800,
                         color: "#334155",
                         cursor: "pointer",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      다음 미술관 ▶
+                      다음 ▶
                     </button>
                   </div>
                 </div>
@@ -1005,7 +1041,7 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                       onClick={() => openArtworkModal(art)}
                       style={{
                         flex: "1 1 0",
-                        minWidth: "210px",
+                        minWidth: "230px",
                         display: "flex",
                         alignItems: "center",
                         gap: "10px",
@@ -1042,7 +1078,17 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                         >
                           {art.title}
                         </div>
-                        <div style={{ fontSize: "11px", color: "#6B7684", fontWeight: 600 }}>
+                        <div
+                          style={{
+                            fontSize: "11px",
+                            color: "#6B7684",
+                            fontWeight: 600,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            marginTop: "2px",
+                          }}
+                        >
                           {art.artist} · {art.year}
                         </div>
                       </div>
@@ -1055,6 +1101,7 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                           padding: "4px 8px",
                           borderRadius: "8px",
                           flexShrink: 0,
+                          whiteSpace: "nowrap",
                         }}
                       >
                         크게 보기
@@ -1074,32 +1121,23 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 boxShadow: "0 4px 16px rgba(0,0,0,0.04)",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span style={{ fontSize: "22px" }}>{selectedMuseum.flag}</span>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        color: "#FFFFFF",
-                        background: selectedMuseum.badgeColor,
-                        padding: "2px 8px",
-                        borderRadius: "6px",
-                      }}
-                    >
-                      {selectedMuseum.stampCode}
-                    </span>
-                    <span style={{ fontSize: "12px", color: "#6B7684", fontWeight: 600 }}>
-                      설립 {selectedMuseum.foundedYear} · 연간 {selectedMuseum.annualVisitors} 방문
-                    </span>
-                  </div>
-                  <h3 style={{ fontSize: "20px", fontWeight: 800, margin: "6px 0 2px" }}>
-                    {selectedMuseum.name}{" "}
-                    <span style={{ fontSize: "13px", fontWeight: 600, color: "#6B7684" }}>
-                      ({selectedMuseum.englishName})
-                    </span>
-                  </h3>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                  <span style={{ fontSize: "20px", flexShrink: 0 }}>{selectedMuseum.flag}</span>
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      fontWeight: 800,
+                      color: "#FFFFFF",
+                      background: selectedMuseum.badgeColor,
+                      padding: "3px 8px",
+                      borderRadius: "6px",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {selectedMuseum.stampCode}
+                  </span>
                 </div>
 
                 <button
@@ -1107,9 +1145,10 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                   onClick={() => stampMuseumVisit(selectedMuseum)}
                   style={{
                     flexShrink: 0,
+                    whiteSpace: "nowrap",
                     border: "none",
                     borderRadius: "12px",
-                    padding: "8px 12px",
+                    padding: "7px 11px",
                     fontSize: "12px",
                     fontWeight: 800,
                     background: visitedMuseums.includes(selectedMuseum.id) ? "#DCFCE7" : "#3182F6",
@@ -1119,6 +1158,20 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 >
                   {visitedMuseums.includes(selectedMuseum.id) ? "🛂 입국 스탬프 완료" : "🛂 입국 스탬프 찍기"}
                 </button>
+              </div>
+
+              <h3 style={{ fontSize: "19px", fontWeight: 800, margin: "8px 0 3px", wordBreak: "keep-all" }}>
+                {selectedMuseum.name}{" "}
+                <span style={{ fontSize: "12.5px", fontWeight: 600, color: "#6B7684" }}>
+                  ({selectedMuseum.englishName})
+                </span>
+              </h3>
+              <div style={{ fontSize: "12px", color: "#6B7684", fontWeight: 600, wordBreak: "keep-all" }}>
+                설립 {selectedMuseum.foundedYear} ·{" "}
+                {selectedMuseum.annualVisitors.startsWith("연간")
+                  ? selectedMuseum.annualVisitors
+                  : `연간 ${selectedMuseum.annualVisitors}`}{" "}
+                방문
               </div>
 
               <p style={{ fontSize: "13px", color: "#333D4B", lineHeight: 1.55, margin: "10px 0" }}>
@@ -1224,15 +1277,16 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 style={{
                   border: "none",
                   borderRadius: "12px",
-                  padding: "11px 8px",
-                  fontSize: "13px",
+                  padding: "10px 6px",
+                  fontSize: "12.5px",
                   fontWeight: 800,
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                   background: specialSubMode === "exhibition" ? "#191F28" : "transparent",
                   color: specialSubMode === "exhibition" ? "#FACC15" : "#6B7684",
                 }}
               >
-                🕯️ 스페셜 테마 기획전 (4관)
+                🕯️ 스페셜 기획전 (4관)
               </button>
               <button
                 type="button"
@@ -1240,15 +1294,16 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 style={{
                   border: "none",
                   borderRadius: "12px",
-                  padding: "11px 8px",
-                  fontSize: "13px",
+                  padding: "10px 6px",
+                  fontSize: "12.5px",
                   fontWeight: 800,
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                   background: specialSubMode === "rivalry" ? "#191F28" : "transparent",
                   color: specialSubMode === "rivalry" ? "#FACC15" : "#6B7684",
                 }}
               >
-                ⚔️ 세기의 거장 라이벌전 (5전)
+                ⚔️ 거장 라이벌전 (5전)
               </button>
             </div>
 
@@ -1910,25 +1965,26 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                   boxShadow: "0 4px 16px rgba(0,0,0,0.04)",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
                   <span
                     style={{
                       background: "#FEF3C7",
                       color: "#B45309",
-                      fontSize: "11px",
+                      fontSize: "10.5px",
                       fontWeight: 800,
                       padding: "3px 8px",
                       borderRadius: "6px",
+                      whiteSpace: "nowrap",
                     }}
                   >
-                    CHRISTIE'S & SOTHEBY'S AUCTION CHALLENGE
+                    AUCTION CHALLENGE
                   </span>
-                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#2563EB" }}>
+                  <div style={{ fontSize: "12px", fontWeight: 800, color: "#2563EB", whiteSpace: "nowrap" }}>
                     🔥 현재 {auctionStreak}연승 · 최고 {auctionBestStreak}연승
                   </div>
                 </div>
 
-                <h2 style={{ fontSize: "20px", fontWeight: 800, margin: "8px 0 4px" }}>
+                <h2 style={{ fontSize: "18px", fontWeight: 800, margin: "8px 0 4px", wordBreak: "keep-all" }}>
                   🔨 두 명화 중 어느 작품의 몸값이 더 높을까요?
                 </h2>
                 <p style={{ fontSize: "13px", color: "#6B7684", margin: "0 0 16px" }}>
@@ -2018,16 +2074,17 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                           <div
                             style={{
                               marginTop: "10px",
-                              padding: "9px",
+                              padding: "9px 6px",
                               borderRadius: "10px",
                               background: "#191F28",
                               color: "#FACC15",
                               fontSize: "12px",
                               fontWeight: 800,
                               textAlign: "center",
+                              whiteSpace: "nowrap",
                             }}
                           >
-                            🔨 이 작품에 낙찰 베팅
+                            🔨 낙찰 베팅
                           </div>
                         )}
                       </div>
@@ -2465,9 +2522,9 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 boxShadow: "0 12px 28px rgba(15, 23, 42, 0.25)",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "12px", fontWeight: 800, color: "#FACC15", letterSpacing: "1.2px" }}>
-                  REPUBLIC OF ART · OFFICIAL PASSPORT
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                <span style={{ fontSize: "11px", fontWeight: 800, color: "#FACC15", letterSpacing: "0.8px", wordBreak: "keep-all" }}>
+                  REPUBLIC OF ART · PASSPORT
                 </span>
                 <span
                   style={{
@@ -2476,6 +2533,8 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                     borderRadius: "999px",
                     fontSize: "11px",
                     fontWeight: 700,
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
                   }}
                 >
                   스탬프 {visitedMuseums.length} / {MUSEUMS.length}
@@ -2807,12 +2866,14 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                   fontWeight: 800,
                   cursor: "pointer",
                   padding: "4px 6px",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
-                ◀ 이전 명화
+                ◀ 이전
               </button>
-              <span style={{ fontSize: "11px", fontWeight: 800, color: "#64748B" }}>
-                세계 38대 걸작 컬렉션 ({MASTERPIECES.findIndex((a) => a.id === selectedArtwork.id) + 1} / {MASTERPIECES.length})
+              <span style={{ fontSize: "11px", fontWeight: 800, color: "#64748B", whiteSpace: "nowrap" }}>
+                걸작 컬렉션 ({MASTERPIECES.findIndex((a) => a.id === selectedArtwork.id) + 1} / {MASTERPIECES.length})
               </span>
               <button
                 type="button"
@@ -2829,9 +2890,11 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                   fontWeight: 800,
                   cursor: "pointer",
                   padding: "4px 6px",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
-                다음 명화 ▶
+                다음 ▶
               </button>
             </div>
 
