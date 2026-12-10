@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱테크 대시보드</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --series-deep: #1757ac;
+    --accent-wash: #e9f2fd;
+    --track: #cce3fd;
+    --grid: #e7e7e7;
+    --baseline: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --good: #006c10;
+    --chip-dim: #efefef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --series-deep: #84b9f3;
+      --accent-wash: rgba(51,140,237,0.16);
+      --track: rgba(51,140,237,0.22);
+      --grid: #303030;
+      --baseline: #474747;
+      --border: rgba(255,255,255,0.10);
+      --good: #53c556;
+      --chip-dim: #262626;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 56px;
+    background: var(--page); color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px; line-height: 1.55;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+
+  /* 헤더 */
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; font-weight: 700; margin: 0; }
+  .today { color: var(--text-secondary); font-size: 14px; }
+  .updated { margin-left: auto; color: var(--text-secondary); font-size: 12.5px; }
+
+  /* 카드 공통 */
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .card h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .sub { font-weight: 400; font-size: 12.5px; color: var(--text-secondary); }
+
+  /* 통계 타일 */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+  .tile .label { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 4px; }
+  .tile .value { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+  .tile .delta { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+  .tile .delta.up { color: var(--good); }
+  .meter { height: 8px; border-radius: 99px; background: var(--track); margin-top: 10px; overflow: hidden; }
+  .meter > div { height: 100%; border-radius: 99px; background: var(--series-1); transition: width .25s; }
+
+  /* 퀴즈 */
+  .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .quiz-grid { grid-template-columns: 1fr; } }
+  .quiz-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .quiz-card h3 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--accent-wash); color: var(--series-deep); }
+  .chip.dim { background: var(--chip-dim); color: var(--text-secondary); }
+  .qa { padding: 8px 0; border-top: 1px solid var(--grid); }
+  .qa:first-of-type { border-top: none; }
+  .qa .answer { font-weight: 700; font-size: 15px; }
+  .qa .answer .mark { display: inline-block; background: var(--accent-wash); color: var(--series-deep); border-radius: 6px; padding: 1px 8px; }
+  .qa .question { color: var(--text-secondary); font-size: 13px; margin-top: 3px; cursor: pointer;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .qa .question.open { display: block; }
+  .qa .src { font-size: 12px; margin-top: 3px; }
+  .qa .src a, .quiz-card .src a { color: var(--text-secondary); text-decoration: none; }
+  .qa .src a:hover, .quiz-card .src a:hover { color: var(--series-deep); text-decoration: underline; }
+  .empty { color: var(--text-secondary); font-size: 13.5px; }
+
+  /* 체크리스트 */
+  ul.check { list-style: none; margin: 0; padding: 0; }
+  ul.check li { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--grid); }
+  ul.check li:first-child { border-top: none; }
+  ul.check input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--series-1); flex: none; }
+  ul.check label { flex: 1; cursor: pointer; }
+  ul.check li.done label { color: var(--text-secondary); text-decoration: line-through; }
+  ul.check .del { border: none; background: none; color: var(--text-secondary); font-size: 15px;
+    cursor: pointer; opacity: 0; padding: 2px 6px; border-radius: 6px; }
+  ul.check li:hover .del { opacity: .8; }
+  ul.check .del:hover { background: var(--chip-dim); }
+  .addrow { display: flex; gap: 8px; margin-top: 12px; }
+  .addrow input { flex: 1; }
+  input, button, select {
+    font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--baseline); border-radius: 8px; padding: 7px 10px;
+  }
+  input:focus { outline: 2px solid var(--series-1); outline-offset: -1px; border-color: transparent; }
+  button.primary { background: var(--series-1); color: #fff; border-color: transparent; font-weight: 600; cursor: pointer; }
+  button.primary:hover { background: var(--series-deep); }
+
+  /* 수익 기록 */
+  .earn-form { display: grid; grid-template-columns: 130px 1fr 110px 1fr auto; gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .earn-form { grid-template-columns: 1fr 1fr; } .earn-form button { grid-column: span 2; } }
+  .chart-box { position: relative; margin-top: 4px; }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .tooltip {
+    position: absolute; pointer-events: none; display: none; z-index: 5;
+    background: var(--text-primary); color: var(--page);
+    font-size: 12px; line-height: 1.4; padding: 6px 9px; border-radius: 8px; white-space: nowrap;
+    transform: translate(-50%, -110%);
+  }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13.5px; }
+  th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-secondary); font-weight: 600; font-size: 12.5px; }
+  .recent li { display: flex; gap: 10px; align-items: baseline; padding: 6px 2px; border-top: 1px solid var(--grid); font-size: 13.5px; }
+  .recent { list-style: none; margin: 10px 0 0; padding: 0; }
+  .recent .d { color: var(--text-secondary); font-size: 12.5px; flex: none; }
+  .recent .amt { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .recent .del { border: none; background: none; color: var(--text-secondary); cursor: pointer; }
+
+  footer { color: var(--text-secondary); font-size: 12px; line-height: 1.7; margin-top: 24px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💰 앱테크 대시보드</h1>
+    <span class="today" id="todayLabel"></span>
+    <span class="updated" id="updatedLabel"></span>
+  </header>
+
+  <!-- 통계 타일 -->
+  <div class="tiles">
+    <div class="tile">
+      <div class="label">이번 달 수익</div>
+      <div class="value" id="tileMonth">₩0</div>
+      <div class="delta" id="tileMonthDelta"></div>
+    </div>
+    <div class="tile">
+      <div class="label">누적 수익</div>
+      <div class="value" id="tileTotal">₩0</div>
+      <div class="delta" id="tileTotalSub"></div>
+    </div>
+    <div class="tile">
+      <div class="label">오늘 체크리스트</div>
+      <div class="value" id="tileCheck">0/0</div>
+      <div class="meter"><div id="checkMeter" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- 오늘의 퀴즈 정답 -->
+  <section class="card">
+    <h2>🧠 오늘의 퀴즈 정답 <span class="sub" id="quizSub"></span></h2>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <!-- 데일리 체크리스트 -->
+  <section class="card">
+    <h2>✅ 데일리 체크리스트 <span class="sub">매일 0시에 자동 리셋</span></h2>
+    <ul class="check" id="checkList"></ul>
+    <form class="addrow" id="addForm">
+      <input id="addInput" placeholder="항목 추가 (예: 모니모 출석체크)" maxlength="40">
+      <button class="primary" type="submit">추가</button>
+    </form>
+  </section>
+
+  <!-- 수익 기록 -->
+  <section class="card">
+    <h2>📈 수익 기록 <span class="sub">월별 수익</span></h2>
+    <form class="earn-form" id="earnForm">
+      <input type="date" id="earnDate" required>
+      <input id="earnApp" list="appList" placeholder="앱 (예: 토스)" required maxlength="20">
+      <datalist id="appList">
+        <option value="토스"><option value="캐시워크"><option value="카카오페이">
+        <option value="카카오뱅크"><option value="모니모"><option value="기타">
+      </datalist>
+      <input type="number" id="earnAmount" placeholder="금액(원)" min="1" step="1" required>
+      <input id="earnMemo" placeholder="메모 (선택)" maxlength="60">
+      <button class="primary" type="submit">기록</button>
+    </form>
+    <div class="chart-box" id="chartBox">
+      <div class="tooltip" id="chartTip"></div>
+    </div>
+    <details>
+      <summary>표로 보기</summary>
+      <table id="monthTable"></table>
+    </details>
+    <details>
+      <summary>최근 기록</summary>
+      <ul class="recent" id="recentList"></ul>
+    </details>
+  </section>
+
+  <footer>
+    퀴즈 정답 출처: <a href="https://www.wikitree.co.kr" target="_blank" rel="noopener">위키트리</a> 기사
+    (각 정답 옆 링크) · 개인 비상업 용도 · 문제와 정답은 운영사에 의해 변경될 수 있으니 앱에서 확인 후 입력하세요.<br>
+    데이터 자동 갱신: 매일 07:30 · 12:00 · 18:00 (launchd) · 수동 갱신: 폴더의 <code>refresh.command</code> 더블클릭 후 새로고침
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+/* ---------- 공통 유틸 ---------- */
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const won = n => '₩' + Math.round(n).toLocaleString('ko-KR');
+const wonCompact = n => n >= 10000
+  ? (Math.round(n / 1000) / 10).toLocaleString('ko-KR') + '만'
+  : Math.round(n).toLocaleString('ko-KR');
+
+const WD = ['일','월','화','수','목','금','토'];
+(function header() {
+  const d = new Date();
+  $('todayLabel').textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+  const data = window.APPTECH_DATA;
+  if (data && data.updatedAt) {
+    const u = new Date(data.updatedAt);
+    $('updatedLabel').textContent = `정답 수집: ${u.getMonth()+1}/${u.getDate()} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}`;
+  }
+})();
+
+/* ---------- 퀴즈 정답 ---------- */
+(function renderQuizzes() {
+  const grid = $('quizGrid');
+  const data = window.APPTECH_DATA;
+  if (!data || !Array.isArray(data.quizzes) || data.quizzes.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = '아직 수집된 정답이 없습니다. 폴더의 refresh.command를 실행한 뒤 새로고침하세요.';
+    grid.appendChild(p);
+    return;
+  }
+  const total = data.quizzes.reduce((s, q) => s + q.items.length, 0);
+  $('quizSub').textContent = `${total}건 수집됨`;
+
+  const safeUrl = u => (typeof u === 'string' && u.startsWith('https://www.wikitree.co.kr/')) ? u : null;
+
+  for (const qz of data.quizzes) {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    const h3 = document.createElement('h3');
+    h3.appendChild(document.createTextNode(qz.app + ' '));
+    card.appendChild(h3);
+
+    const items = (qz.items || []).slice(0, 8);
+    const hasToday = items.some(it => it.date === data.today);
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (hasToday ? '' : ' dim');
+    chip.textContent = hasToday ? '오늘' : '어제';
+    h3.appendChild(chip);
+
+    if (items.length === 0) {
+      // 정답 추출은 실패했지만 기사는 있는 경우: 링크로 안내
+      const p = document.createElement('p');
+      p.className = 'empty src';
+      const art = (qz.articles || [])[0];
+      const u = art && safeUrl(art.url);
+      if (u) {
+        p.appendChild(document.createTextNode('자동 추출 실패 — '));
+        const a = document.createElement('a');
+        a.href = u; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = '기사에서 직접 확인 ↗';
+        p.appendChild(a);
+      } else {
+        p.textContent = '오늘 기사 없음';
+      }
+      card.appendChild(p);
+    }
+
+    for (const it of items) {
+      const box = document.createElement('div');
+      box.className = 'qa';
+      const ans = document.createElement('div');
+      ans.className = 'answer';
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = it.a;
+      ans.appendChild(mark);
+      if (it.date !== data.today) {
+        const dchip = document.createElement('span');
+        dchip.className = 'chip dim'; dchip.style.marginLeft = '6px';
+        dchip.textContent = '어제';
+        ans.appendChild(dchip);
+      }
+      box.appendChild(ans);
+      if (it.q) {
+        const q = document.createElement('div');
+        q.className = 'question';
+        q.textContent = 'Q. ' + it.q;
+        q.title = '클릭하면 전체 문제를 봅니다';
+        q.addEventListener('click', () => q.classList.toggle('open'));
+        box.appendChild(q);
+      }
+      const u = safeUrl(it.url);
+      if (u) {
+        const src = document.createElement('div');
+        src.className = 'src';
+        const a = document.createElement('a');
+        a.href = u; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = '출처: 위키트리 ↗';
+        src.appendChild(a);
+        box.appendChild(src);
+      }
+      card.appendChild(box);
+    }
+    grid.appendChild(card);
+  }
+})();
+
+/* ---------- 데일리 체크리스트 ---------- */
+const DEFAULT_ITEMS = [
+  '토스 만보기 포인트 받기', '토스 행운퀴즈 풀기', '캐시워크 돈버는퀴즈 풀기',
+  '캐시워크 걸음 캐시 적립', '카카오페이 퀴즈타임 풀기', '카카오뱅크 퀴즈 풀기',
+  '모니모 출석체크', '은행 앱 출석체크'
+];
+let items = LS.get('apptech.checklist.items', null);
+if (!items) {
+  items = DEFAULT_ITEMS.map((label, i) => ({ id: 'd' + i, label }));
+  LS.set('apptech.checklist.items', items);
+}
+let day = LS.get('apptech.checklist.day', {});
+if (day.date !== todayStr()) { day = { date: todayStr(), done: [] }; LS.set('apptech.checklist.day', day); }
+
+function renderChecklist() {
+  const ul = $('checkList');
+  ul.textContent = '';
+  for (const it of items) {
+    const li = document.createElement('li');
+    const done = day.done.includes(it.id);
+    if (done) li.className = 'done';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = done; cb.id = 'cb_' + it.id;
+    cb.addEventListener('change', () => {
+      day.done = cb.checked ? [...new Set([...day.done, it.id])] : day.done.filter(x => x !== it.id);
+      LS.set('apptech.checklist.day', day);
+      renderChecklist();
+    });
+    const label = document.createElement('label');
+    label.htmlFor = cb.id; label.textContent = it.label;
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.title = '항목 삭제';
+    del.addEventListener('click', () => {
+      items = items.filter(x => x.id !== it.id);
+      LS.set('apptech.checklist.items', items);
+      renderChecklist();
+    });
+    li.append(cb, label, del);
+    ul.appendChild(li);
+  }
+  const n = day.done.filter(id => items.some(it => it.id === id)).length;
+  $('tileCheck').textContent = `${n}/${items.length}`;
+  $('checkMeter').style.width = items.length ? (n / items.length * 100) + '%' : '0%';
+}
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('addInput').value.trim();
+  if (!v) return;
+  items.push({ id: 'u' + Date.now(), label: v });
+  LS.set('apptech.checklist.items', items);
+  $('addInput').value = '';
+  renderChecklist();
+});
+renderChecklist();
+
+/* ---------- 수익 기록 ---------- */
+let earnings = LS.get('apptech.earnings', []);
+$('earnDate').value = todayStr();
+
+$('earnForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const rec = {
+    id: 'e' + Date.now(),
+    date: $('earnDate').value,
+    app: $('earnApp').value.trim(),
+    amount: Math.round(Number($('earnAmount').value)),
+    memo: $('earnMemo').value.trim()
+  };
+  if (!rec.date || !rec.app || !(rec.amount > 0)) return;
+  earnings.push(rec);
+  LS.set('apptech.earnings', earnings);
+  $('earnAmount').value = ''; $('earnMemo').value = '';
+  renderEarnings();
+});
+
+function monthKey(dateStr) { return dateStr.slice(0, 7); }
+function last12Months() {
+  const out = [];
+  const d = new Date(); d.setDate(1);
+  for (let i = 11; i >= 0; i--) {
+    const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    out.push(`${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`);
+  }
+  return out;
+}
+function niceMax(v) {
+  if (v <= 0) return 1000;
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 5, 10]) if (m * pow >= v) return m * pow;
+  return 10 * pow;
+}
+
+function renderEarnings() {
+  const months = last12Months();
+  const sums = Object.fromEntries(months.map(m => [m, { total: 0, count: 0 }]));
+  let total = 0;
+  for (const r of earnings) {
+    total += r.amount;
+    const k = monthKey(r.date);
+    if (sums[k]) { sums[k].total += r.amount; sums[k].count++; }
+  }
+  const curKey = monthKey(todayStr());
+  const prevKey = months[months.indexOf(curKey) - 1];
+  const cur = sums[curKey]?.total || 0;
+  const prev = prevKey ? sums[prevKey].total : 0;
+
+  $('tileMonth').textContent = won(cur);
+  const diff = cur - prev;
+  $('tileMonthDelta').textContent = prev || cur ? `지난달 대비 ${diff >= 0 ? '+' : '−'}${won(Math.abs(diff)).slice(1)}원` : '첫 기록을 추가해 보세요';
+  $('tileMonthDelta').className = 'delta' + (diff > 0 ? ' up' : '');
+  $('tileTotal').textContent = won(total);
+  $('tileTotalSub').textContent = earnings.length ? `총 ${earnings.length}건` : '';
+
+  drawChart(months, sums, curKey);
+  renderMonthTable(months, sums);
+  renderRecent();
+}
+
+function drawChart(months, sums, curKey) {
+  const box = $('chartBox');
+  box.querySelectorAll('svg').forEach(s => s.remove());
+  const W = 720, H = 200, L = 52, R = 8, T = 16, B = 26;
+  const iw = W - L - R, ih = H - T - B;
+  const maxVal = niceMax(Math.max(...months.map(m => sums[m].total)));
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', '최근 12개월 월별 수익 막대 차트');
+  const NS = svg.namespaceURI;
+  const el = (tag, attrs) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+  // 그리드 + y축 눈금 (0, 1/2, 최대)
+  for (const f of [0, 0.5, 1]) {
+    const y = T + ih - ih * f;
+    svg.appendChild(el('line', { x1: L, x2: W - R, y1: y, y2: y,
+      stroke: f === 0 ? 'var(--baseline)' : 'var(--grid)', 'stroke-width': 1 }));
+    const t = el('text', { x: L - 8, y: y + 4, 'text-anchor': 'end',
+      fill: 'var(--text-secondary)', 'font-size': 11, style: 'font-variant-numeric:tabular-nums' });
+    t.textContent = wonCompact(maxVal * f);
+    svg.appendChild(t);
+  }
+  const slot = iw / 12;
+  const barW = Math.min(24, slot * 0.55);
+  months.forEach((m, i) => {
+    const v = sums[m].total;
+    const x = L + slot * i + (slot - barW) / 2;
+    const h = v / maxVal * ih;
+    const y = T + ih - h;
+    if (v > 0) {
+      const r = Math.min(4, barW / 2, h);
+      svg.appendChild(el('path', { fill: 'var(--series-1)', d:
+        `M${x},${T + ih} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + barW - r},${y} Q${x + barW},${y} ${x + barW},${y + r} L${x + barW},${T + ih} Z` }));
+    }
+    // 이번 달 값만 직접 라벨
+    if (m === curKey && v > 0) {
+      const t = el('text', { x: x + barW / 2, y: y - 6, 'text-anchor': 'middle',
+        fill: 'var(--text-primary)', 'font-size': 11.5, 'font-weight': 600 });
+      t.textContent = wonCompact(v);
+      svg.appendChild(t);
+    }
+    // x축 라벨
+    const tx = el('text', { x: L + slot * i + slot / 2, y: H - 8, 'text-anchor': 'middle',
+      fill: 'var(--text-secondary)', 'font-size': 11 });
+    tx.textContent = Number(m.slice(5)) + '월';
+    svg.appendChild(tx);
+    // 호버 히트 영역
+    const hit = el('rect', { x: L + slot * i, y: T, width: slot, height: ih, fill: 'transparent' });
+    hit.addEventListener('mouseenter', () => {
+      const tip = $('chartTip');
+      tip.textContent = `${m.slice(0, 4)}년 ${Number(m.slice(5))}월 · ${won(v)} (${sums[m].count}건)`;
+      tip.style.display = 'block';
+      const bb = box.getBoundingClientRect();
+      const sb = svg.getBoundingClientRect();
+      tip.style.left = (sb.left - bb.left + (L + slot * i + slot / 2) / W * sb.width) + 'px';
+      tip.style.top = (sb.top - bb.top + (y > T + ih - 4 ? T + ih * 0.5 : y) / H * sb.height) + 'px';
+    });
+    hit.addEventListener('mouseleave', () => { $('chartTip').style.display = 'none'; });
+    svg.appendChild(hit);
+  });
+  box.appendChild(svg);
+}
+
+function renderMonthTable(months, sums) {
+  const tbl = $('monthTable');
+  tbl.textContent = '';
+  const tr0 = document.createElement('tr');
+  for (const h of ['월', '금액', '건수']) {
+    const th = document.createElement('th'); th.textContent = h; tr0.appendChild(th);
+  }
+  tbl.appendChild(tr0);
+  for (const m of [...months].reverse()) {
+    if (sums[m].count === 0) continue;
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
+    const td2 = document.createElement('td'); td2.textContent = won(sums[m].total);
+    const td3 = document.createElement('td'); td3.textContent = sums[m].count + '건';
+    tr.append(td1, td2, td3);
+    tbl.appendChild(tr);
+  }
+  if (tbl.children.length === 1) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td'); td.colSpan = 3; td.textContent = '기록 없음'; td.style.textAlign = 'left';
+    tr.appendChild(td); tbl.appendChild(tr);
+  }
+}
+
+function renderRecent() {
+  const ul = $('recentList');
+  ul.textContent = '';
+  const recent = [...earnings].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 15);
+  for (const r of recent) {
+    const li = document.createElement('li');
+    const d = document.createElement('span'); d.className = 'd'; d.textContent = r.date.slice(5).replace('-', '/');
+    const app = document.createElement('span'); app.textContent = r.app + (r.memo ? ` · ${r.memo}` : '');
+    const amt = document.createElement('span'); amt.className = 'amt'; amt.textContent = won(r.amount);
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕'; del.title = '삭제';
+    del.addEventListener('click', () => {
+      earnings = earnings.filter(x => x.id !== r.id);
+      LS.set('apptech.earnings', earnings);
+      renderEarnings();
+    });
+    li.append(d, app, amt, del);
+    ul.appendChild(li);
+  }
+  if (recent.length === 0) {
+    const li = document.createElement('li'); li.textContent = '기록 없음'; li.className = 'empty';
+    ul.appendChild(li);
+  }
+}
+renderEarnings();
+</script>
+</body>
+</html>

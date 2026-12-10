@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apptech-today",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    { "binding": "DATA", "id": "996a84fb45ea4badbf21a2b9d61f3d4e" }
+  ],
+  "triggers": {
+    // UTC 기준, 트리거 1개(무료 플랜 계정당 5개 제한). KST로 07 / 09 / 12 / 15 / 18시
+    "crons": ["0 22,0,3,6,9 * * *"]
+  },
+  "observability": { "enabled": true }
+}

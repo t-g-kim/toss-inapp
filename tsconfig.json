@@ -20,5 +20,6 @@
       "@apps/*": ["./apps/*"]
     }
   },
-  "include": ["src", "apps", "packages"]
+  "include": ["src", "apps", "packages"],
+  "exclude": ["apps/apptech-today", "apps/landmark"]
 }

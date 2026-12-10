@@ -1,0 +1,11 @@
+{
+  "name": "apptech-today",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "collect:local": "node scripts/run-local.mjs",
+    "tail": "wrangler tail"
+  }
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앱테크 투데이</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>앱테크 <span class="accent">투데이</span></h1>
+    <span class="today" id="todayLabel"></span>
+    <span class="updated" id="updatedLabel"></span>
+  </header>
+
+  <div class="tiles">
+    <div class="tile">
+      <div class="label">이번 달 수익</div>
+      <div class="value" id="tileMonth">₩0</div>
+      <div class="delta" id="tileMonthDelta"></div>
+    </div>
+    <div class="tile">
+      <div class="label">누적 수익</div>
+      <div class="value" id="tileTotal">₩0</div>
+      <div class="delta" id="tileTotalSub"></div>
+    </div>
+    <div class="tile">
+      <div class="label">오늘 체크리스트</div>
+      <div class="value" id="tileCheck">0/0</div>
+      <div class="meter"><div id="checkMeter" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>🧠 오늘의 퀴즈 정답 <span class="sub" id="quizSub"></span></h2>
+    <div class="quiz-grid" id="quizGrid"><p class="loading">정답 불러오는 중…</p></div>
+  </section>
+
+  <section class="card" id="notifyCard" hidden>
+    <h2>🔔 아침 알림</h2>
+    <p class="notify-desc">매일 아침 8시, 오늘의 퀴즈 정답이 준비되면 푸시로 알려드려요.</p>
+    <button class="primary" id="notifyBtn" type="button">알림 받기</button>
+    <p class="notify-desc" id="notifyMsg"></p>
+  </section>
+
+  <section class="card">
+    <h2>✅ 데일리 체크리스트 <span class="sub">매일 0시 자동 리셋 · 내 폰에만 저장</span></h2>
+    <ul class="check" id="checkList"></ul>
+    <form class="addrow" id="addForm">
+      <input id="addInput" placeholder="항목 추가 (예: 모니모 출석체크)" maxlength="40">
+      <button class="primary" type="submit">추가</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>📈 수익 기록 <span class="sub">내 폰에만 저장</span></h2>
+    <form class="earn-form" id="earnForm">
+      <input type="date" id="earnDate" required>
+      <input id="earnApp" list="appList" placeholder="앱 (예: 캐시워크)" required maxlength="20">
+      <datalist id="appList">
+        <option value="캐시워크"><option value="카카오페이"><option value="카카오뱅크">
+        <option value="모니모"><option value="토스"><option value="기타">
+      </datalist>
+      <input type="number" id="earnAmount" placeholder="금액(원)" min="1" step="1" required>
+      <input id="earnMemo" placeholder="메모 (선택)" maxlength="60">
+      <button class="primary" type="submit">기록</button>
+    </form>
+    <div class="chart-box" id="chartBox"><div class="tooltip" id="chartTip"></div></div>
+    <details><summary>표로 보기</summary><table id="monthTable"></table></details>
+    <details><summary>최근 기록</summary><ul class="recent" id="recentList"></ul></details>
+  </section>
+
+  <footer>
+    정답 정보 출처: 위키트리 등 언론 보도 (각 정답 옆 원문 링크) · 문제와 정답은 운영사에 의해 수시로 변경될 수 있으므로
+    참여 전 반드시 해당 앱에서 확인하세요. 본 서비스는 각 리워드 앱 운영사와 무관하며, 정보 제공 목적입니다.<br>
+    체크리스트·수익 기록은 서버로 전송되지 않고 이 기기에만 저장됩니다.
+  </footer>
+</div>
+
+<div class="backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="guideSheet" role="dialog" aria-modal="true"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
