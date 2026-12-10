@@ -392,86 +392,7 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
                   }}
                 />
 
-                {/* 3. 비밀 포인트 활성화 시 원화 정확한 비율 좌표 위에 번호 마커 표시 */}
-                {interactive &&
-                  activeHotspotId &&
-                  artwork.secretPoints.map((spot, idx) => {
-                    const isSelected = spot.id === activeHotspotId;
-                    return (
-                      <div
-                        key={spot.id}
-                        data-hotspot="true"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectHotspot?.(isSelected ? null : spot);
-                        }}
-                        style={{
-                          position: "absolute",
-                          left: `${spot.x}%`,
-                          top: `${spot.y}%`,
-                          transform: `translate(-50%, -50%) scale(${1 / Math.sqrt(zoom)})`,
-                          zIndex: isSelected ? 20 : 12,
-                          display: "flex",
-                          flexDirection: spot.y > 72 ? "column-reverse" : "column",
-                          alignItems: "center",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: isSelected ? "30px" : "22px",
-                            height: isSelected ? "30px" : "22px",
-                            borderRadius: "50%",
-                            border: isSelected ? "2.5px solid #FFFFFF" : "1.5px solid rgba(255,255,255,0.85)",
-                            background: isSelected
-                              ? "linear-gradient(135deg, #FF3B30, #FF9500)"
-                              : "rgba(15, 23, 42, 0.78)",
-                            color: "#FFFFFF",
-                            fontSize: isSelected ? "13px" : "11px",
-                            fontWeight: 900,
-                            lineHeight: 1,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            boxShadow: isSelected
-                              ? "0 0 0 6px rgba(255, 149, 0, 0.42), 0 4px 14px rgba(0,0,0,0.7)"
-                              : "0 2px 6px rgba(0,0,0,0.5)",
-                            transition: "all 0.2s ease",
-                          }}
-                        >
-                          {idx + 1}
-                        </div>
-
-                        {isSelected && (
-                          <div
-                            style={{
-                              marginTop: spot.y > 72 ? "0px" : "4px",
-                              marginBottom: spot.y > 72 ? "4px" : "0px",
-                              transform:
-                                spot.x < 24
-                                  ? "translateX(28%)"
-                                  : spot.x > 76
-                                  ? "translateX(-28%)"
-                                  : "none",
-                              background: "rgba(15, 23, 42, 0.94)",
-                              color: "#FDE68A",
-                              border: "1px solid rgba(250, 204, 21, 0.65)",
-                              borderRadius: "999px",
-                              padding: "4px 9px",
-                              fontSize: "10px",
-                              lineHeight: 1.2,
-                              fontWeight: 800,
-                              whiteSpace: "nowrap",
-                              boxShadow: "0 3px 10px rgba(0,0,0,0.55)",
-                              pointerEvents: "none",
-                            }}
-                          >
-                            {spot.label}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                {/* 비밀 포인트 번호·라벨·마커는 원화 세부를 1픽셀도 가리지 않도록 액자 바깥쪽 전용 캡션 바로 분리 */}
               </div>
             ) : (
               <div
@@ -490,26 +411,6 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
               </div>
             )}
           </div>
-
-          {/* 인터랙티브 확대 상태일 때 우측 하단 안내 뱃지 */}
-          {interactive && zoom > 1.05 && (
-            <div
-              style={{
-                position: "absolute",
-                right: "8px",
-                bottom: "8px",
-                background: "rgba(15, 23, 42, 0.8)",
-                color: "#FDE68A",
-                padding: "3px 8px",
-                borderRadius: "999px",
-                fontSize: "10px",
-                fontWeight: 800,
-                pointerEvents: "none",
-              }}
-            >
-              ✋ 드래그하여 이동 · {zoom.toFixed(1)}x
-            </div>
-          )}
 
           {/* 비인터랙티브 카드 목록에서만 좌측 하단에 작고 깔끔한 사조 캡션 표시 */}
           {!interactive && (
@@ -538,6 +439,77 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
           )}
         </div>
       </div>
+
+      {/* 활성화된 비밀 포인트 번호 & 라벨: 그림을 절대 가리지 않도록 골드 액자 바깥쪽에 전용 캡션 바로 분리 */}
+      {interactive && activeHotspotId && (() => {
+        const activeIdx = artwork.secretPoints.findIndex((s) => s.id === activeHotspotId);
+        const activeSpot = activeIdx >= 0 ? artwork.secretPoints[activeIdx] : null;
+        if (!activeSpot) return null;
+        return (
+          <div
+            style={{
+              marginTop: "8px",
+              background: "#0F172A",
+              color: "#FFFFFF",
+              borderRadius: "12px",
+              padding: "8px 12px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              border: "1px solid rgba(250, 204, 21, 0.55)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0, flex: 1 }}>
+              <span
+                style={{
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, #F59E0B, #D97706)",
+                  color: "#FFFFFF",
+                  fontSize: "12px",
+                  fontWeight: 900,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                {activeIdx + 1}
+              </span>
+              <span
+                style={{
+                  fontSize: "12.5px",
+                  fontWeight: 800,
+                  color: "#FDE68A",
+                  wordBreak: "keep-all",
+                }}
+              >
+                {activeSpot.label}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectHotspot?.(null)}
+              style={{
+                border: "1px solid rgba(255,255,255,0.22)",
+                background: "rgba(255,255,255,0.1)",
+                color: "#E2E8F0",
+                borderRadius: "8px",
+                padding: "3px 8px",
+                fontSize: "11px",
+                fontWeight: 700,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              전체 보기
+            </button>
+          </div>
+        );
+      })()}
 
       {/* 인터랙티브 돋보기 슬라이더 & 비율 액자 컨트롤 바 */}
       {interactive && (

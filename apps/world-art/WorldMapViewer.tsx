@@ -38,43 +38,43 @@ const HOST_COUNTRY_TO_MUSEUM: Record<string, string> = {
 };
 
 /**
- * 27개 미술관별 방사형 지시선(Leader-Line) 화면 픽셀 오프셋
+ * 27개 미술관별 방사형 지시선(Leader-Line) 선호 방향 및 명칭(위치명과 중복 제거)
  */
 const CALLOUT_OFFSETS_PX: Record<string, { dx: number; dy: number; shortTitle: string }> = {
   // 북미·중남미 (6곳)
-  chicago_aic: { dx: -78, dy: -32, shortTitle: "🇺🇸 시카고 미술관" },
-  boston_mfa: { dx: 72, dy: -38, shortTitle: "🇺🇸 보스턴 MFA" },
-  nyc_moma_met: { dx: 78, dy: -2, shortTitle: "🇺🇸 뉴욕 MoMA·Met" },
-  dc_nga: { dx: 72, dy: 34, shortTitle: "🇺🇸 워싱턴 NGA" },
-  mexico_bellas: { dx: -64, dy: 28, shortTitle: "🇲🇽 멕시코시티" },
-  saopaulo_masp: { dx: 0, dy: 34, shortTitle: "🇧🇷 상파울루 MASP" },
+  chicago_aic: { dx: -210, dy: -90, shortTitle: "🇺🇸 시카고 미술관" },
+  boston_mfa: { dx: 195, dy: -110, shortTitle: "🇺🇸 보스턴 MFA" },
+  nyc_moma_met: { dx: 215, dy: -10, shortTitle: "🇺🇸 MoMA · Met" },
+  dc_nga: { dx: 195, dy: 95, shortTitle: "🇺🇸 워싱턴 NGA" },
+  mexico_bellas: { dx: -175, dy: 85, shortTitle: "🇲🇽 예술궁전" },
+  saopaulo_masp: { dx: 0, dy: 95, shortTitle: "🇧🇷 상파울루 MASP" },
 
   // 아시아 (6곳)
-  beijing_palace: { dx: -76, dy: -34, shortTitle: "🇨🇳 베이징 자금성" },
-  seoul_kansong: { dx: 0, dy: -48, shortTitle: "🇰🇷 서울 간송미술관" },
-  seoul_nmk: { dx: 12, dy: -16, shortTitle: "🇰🇷 서울 국립중앙" },
-  tokyo_tnm: { dx: 42, dy: 18, shortTitle: "🇯🇵 도쿄 국립박물관" },
-  taipei_npm: { dx: 26, dy: 38, shortTitle: "🇹🇼 타이베이 고궁" },
-  delhi_national: { dx: -56, dy: -32, shortTitle: "🇮🇳 뉴델리 국립" },
+  beijing_palace: { dx: -190, dy: -95, shortTitle: "🇨🇳 자금성 고궁" },
+  seoul_kansong: { dx: 20, dy: -135, shortTitle: "🇰🇷 간송미술관" },
+  seoul_nmk: { dx: -165, dy: 35, shortTitle: "🇰🇷 국립중앙박물관" },
+  tokyo_tnm: { dx: 155, dy: 70, shortTitle: "🇯🇵 도쿄 국립박물관" },
+  taipei_npm: { dx: 90, dy: 120, shortTitle: "🇹🇼 타이베이 고궁" },
+  delhi_national: { dx: -145, dy: -95, shortTitle: "🇮🇳 뉴델리 국립" },
 
   // 중동·아프리카·오세아니아 (3곳)
-  cairo_gem: { dx: -58, dy: 34, shortTitle: "🇪🇬 카이로 이집트" },
-  abudhabi_louvre: { dx: 0, dy: 58, shortTitle: "🇦🇪 루브르 아부다비" },
-  melbourne_ngv: { dx: -52, dy: -32, shortTitle: "🇦🇺 멜버른 NGV" },
+  cairo_gem: { dx: -155, dy: -85, shortTitle: "🇪🇬 이집트 대박물관" },
+  abudhabi_louvre: { dx: 165, dy: -95, shortTitle: "🇦🇪 루브르 아부다비" },
+  melbourne_ngv: { dx: -145, dy: -95, shortTitle: "🇦🇺 멜버른 NGV" },
 
   // 유럽·유라시아 (12곳)
-  oslo_munch: { dx: -36, dy: -38, shortTitle: "🇳🇴 오슬로 (뭉크)" },
-  hermitage_ru: { dx: 42, dy: -34, shortTitle: "🇷🇺 상트페테르부르크" },
-  national_uk: { dx: -100, dy: -42, shortTitle: "🇬🇧 런던 내셔널" },
-  rijksmuseum_nl: { dx: 20, dy: -68, shortTitle: "🇳🇱 암스테르담 국립" },
-  vangogh_nl: { dx: 85, dy: -36, shortTitle: "🇳🇱 반 고흐 미술관" },
-  louvre: { dx: -102, dy: -4, shortTitle: "🇫🇷 파리 루브르" },
-  orsay: { dx: -96, dy: 32, shortTitle: "🇫🇷 파리 오르세" },
-  vienna_khm: { dx: 96, dy: -24, shortTitle: "🇦🇹 빈 미술사(KHM)" },
-  belvedere: { dx: 102, dy: 12, shortTitle: "🇦🇹 빈 벨베데레" },
-  uffizi: { dx: -75, dy: 68, shortTitle: "🇮🇹 피렌체 우피치" },
-  vatican_museums: { dx: 78, dy: 52, shortTitle: "🇻🇦 바티칸 시스티나" },
-  prado: { dx: -72, dy: 42, shortTitle: "🇪🇸 마드리드 프라도" },
+  oslo_munch: { dx: -95, dy: -115, shortTitle: "🇳🇴 뭉크 미술관" },
+  hermitage_ru: { dx: 155, dy: -90, shortTitle: "🇷🇺 에르미타주" },
+  national_uk: { dx: -215, dy: -95, shortTitle: "🇬🇧 내셔널 갤러리" },
+  rijksmuseum_nl: { dx: 120, dy: -130, shortTitle: "🇳🇱 암스테르담 국립" },
+  vangogh_nl: { dx: 215, dy: -60, shortTitle: "🇳🇱 반 고흐 미술관" },
+  louvre: { dx: -225, dy: -5, shortTitle: "🇫🇷 루브르 박물관" },
+  orsay: { dx: -210, dy: 105, shortTitle: "🇫🇷 오르세 미술관" },
+  vienna_khm: { dx: 220, dy: -20, shortTitle: "🇦🇹 빈 미술사(KHM)" },
+  belvedere: { dx: 220, dy: 90, shortTitle: "🇦🇹 벨베데레 궁전" },
+  uffizi: { dx: -155, dy: 145, shortTitle: "🇮🇹 우피치 미술관" },
+  vatican_museums: { dx: 165, dy: 145, shortTitle: "🇻🇦 바티칸 시스티나" },
+  prado: { dx: -175, dy: 105, shortTitle: "🇪🇸 프라도 미술관" },
 };
 
 /**
@@ -88,7 +88,7 @@ const REGION_CAMERA: Record<
   americas: { scale: 2.05, centerX: 285, centerY: 270, label: "🗽 북미·중남미", badge: "6곳" },
   europe: { scale: 4.2, centerX: 525, centerY: 170, label: "🏰 유럽·유라시아", badge: "12곳" },
   asia: { scale: 2.75, centerX: 815, centerY: 235, label: "🏯 아시아·한국", badge: "6곳" },
-  mea_oceania: { scale: 1.75, centerX: 735, centerY: 325, label: "🐪 중동·아프리카·호주", badge: "3곳" },
+  mea_oceania: { scale: 1.95, centerX: 735, centerY: 325, label: "🐪 중동·아프리카·호주", badge: "3곳" },
 };
 
 const MIN_SCALE = 1.0;
@@ -114,9 +114,26 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
   const [center, setCenter] = useState<{ x: number; y: number }>({ x: 520, y: 255 });
   const [isInteracting, setIsInteracting] = useState<boolean>(false);
   const [hoveredMuseumId, setHoveredMuseumId] = useState<string | null>(null);
+  const [containerSize, setContainerSize] = useState<{ w: number; h: number }>({ w: 358, h: 340 });
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el) return;
+    const sync = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setContainerSize({ w: el.clientWidth, h: el.clientHeight });
+      }
+    };
+    sync();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(sync);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, []);
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const pinchRef = useRef<{
@@ -130,7 +147,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
   const prevMuseumRef = useRef<string>(selectedMuseumId);
 
   const selectedMuseum = museums.find((m) => m.id === selectedMuseumId) || museums[0];
-  const isEuropeClustered = scale < 2.2;
+  const isWorldOverview = scale < 1.85;
 
   // 외부에서 미술관 선택 변경 시 해당 권역/도시로 카메라 자동 이동
   useEffect(() => {
@@ -344,6 +361,127 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
   const translateX = 500 - center.x * scale;
   const translateY = 260 - center.y * scale;
   const sliderPct = ((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * 100;
+
+  // CSS 픽셀 -> SVG viewBox 단위 정밀 환산 (모바일 390px ~ 데스크톱 어떤 화면에서도 정확한 CSS px 크기로 렌더링)
+  const meetScale = Math.min(containerSize.w / 1000, containerSize.h / 520) || 0.358;
+  const uPerPx = 1 / meetScale;
+  const visW = containerSize.w * uPerPx;
+  const visH = containerSize.h * uPerPx;
+  const visMinX = 500 - visW / 2;
+  const visMaxX = 500 + visW / 2;
+  const visMinY = 260 - visH / 2;
+  const visMaxY = 260 + visH / 2;
+
+  // 확대 뷰(scale >= 1.85) 라벨 충돌 회피 & 충분한 간격 자동 배치 엔진
+  const placedZoomLabels = (() => {
+    if (isWorldOverview) return new Map<string, { targetX: number; targetY: number }>();
+
+    const pillW = 122 * uPerPx;
+    const pillH = 38 * uPerPx;
+    const padX = 12 * uPerPx; // 라벨 간 최소 가로 여백 12px 보장
+    const padY = 10 * uPerPx; // 라벨 간 최소 세로 여백 10px 보장
+
+    const safeMinX = visMinX + pillW / 2 + 8 * uPerPx;
+    const safeMaxX = visMaxX - pillW / 2 - 8 * uPerPx;
+    const safeMinY = visMinY + pillH / 2 + 10 * uPerPx;
+    const safeMaxY = visMaxY - pillH / 2 - 10 * uPerPx;
+
+    // 우측 하단 (+ / - / 1x) 줌 버튼 회피 영역
+    const ctrlLeft = visMaxX - 58 * uPerPx;
+    const ctrlTop = visMaxY - 134 * uPerPx;
+
+    const occupied: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+    const result = new Map<string, { targetX: number; targetY: number }>();
+
+    // 우선순위: 선택된 미술관 최우선 -> 호버 -> 현재 권역 -> 나머지
+    const prioritized = [...museums].sort((a, b) => {
+      if (a.id === selectedMuseumId) return -1;
+      if (b.id === selectedMuseumId) return 1;
+      if (a.id === hoveredMuseumId) return -1;
+      if (b.id === hoveredMuseumId) return 1;
+      const aReg = a.region === activeRegion ? 0 : 1;
+      const bReg = b.region === activeRegion ? 0 : 1;
+      return aReg - bReg;
+    });
+
+    const overlapsCtrl = (cx: number, cy: number) =>
+      cx + pillW / 2 + 6 * uPerPx > ctrlLeft && cy + pillH / 2 + 6 * uPerPx > ctrlTop;
+
+    const overlapsAny = (cx: number, cy: number) => {
+      const l = cx - (pillW + padX) / 2;
+      const r = cx + (pillW + padX) / 2;
+      const t = cy - (pillH + padY) / 2;
+      const b = cy + (pillH + padY) / 2;
+      return occupied.some((o) => !(r < o.left || l > o.right || b < o.top || t > o.bottom));
+    };
+
+    for (const museum of prioritized) {
+      const sx = museum.mapX * scale + translateX;
+      const sy = museum.mapY * scale + translateY;
+
+      // 현재 화면 밖에 있는 핀은 라벨 배치 대상에서 제외
+      if (
+        sx < visMinX - 24 * uPerPx ||
+        sx > visMaxX + 24 * uPerPx ||
+        sy < visMinY - 24 * uPerPx ||
+        sy > visMaxY + 24 * uPerPx
+      ) {
+        continue;
+      }
+
+      const pref = CALLOUT_OFFSETS_PX[museum.id] || { dx: 0, dy: -90, shortTitle: museum.city };
+      const prefLen = Math.hypot(pref.dx, pref.dy) || 1;
+      const prefUnitX = pref.dx / prefLen;
+      const prefUnitY = pref.dy / prefLen;
+
+      // 선호 방향 + 8방위 후보 (CSS px 기준 56px ~ 86px 거리)
+      const candidates: Array<{ dx: number; dy: number }> = [
+        { dx: prefUnitX * 58 * uPerPx, dy: prefUnitY * 48 * uPerPx },
+        { dx: prefUnitX * 82 * uPerPx, dy: prefUnitY * 68 * uPerPx },
+        { dx: 0, dy: -46 * uPerPx },
+        { dx: 0, dy: 46 * uPerPx },
+        { dx: -74 * uPerPx, dy: -22 * uPerPx },
+        { dx: 74 * uPerPx, dy: -22 * uPerPx },
+        { dx: -74 * uPerPx, dy: 28 * uPerPx },
+        { dx: 74 * uPerPx, dy: 28 * uPerPx },
+        { dx: 0, dy: -76 * uPerPx },
+        { dx: 0, dy: 76 * uPerPx },
+      ];
+
+      let chosen: { cx: number; cy: number } | null = null;
+      for (const c of candidates) {
+        const cx = Math.max(safeMinX, Math.min(safeMaxX, sx + c.dx));
+        const cy = Math.max(safeMinY, Math.min(safeMaxY, sy + c.dy));
+        if (overlapsCtrl(cx, cy)) continue;
+        if (!overlapsAny(cx, cy)) {
+          chosen = { cx, cy };
+          break;
+        }
+      }
+
+      // 선택된 미술관은 어떤 상황에서도 반드시 라벨 표시 보장
+      if (!chosen && museum.id === selectedMuseumId) {
+        const cx = Math.max(safeMinX, Math.min(safeMaxX, sx + prefUnitX * 56 * uPerPx));
+        const cy = Math.max(safeMinY, Math.min(safeMaxY, sy - 48 * uPerPx));
+        chosen = { cx, cy };
+      }
+
+      if (chosen) {
+        occupied.push({
+          left: chosen.cx - (pillW + padX) / 2,
+          right: chosen.cx + (pillW + padX) / 2,
+          top: chosen.cy - (pillH + padY) / 2,
+          bottom: chosen.cy + (pillH + padY) / 2,
+        });
+        result.set(museum.id, {
+          targetX: (chosen.cx - translateX) / scale,
+          targetY: (chosen.cy - translateY) / scale,
+        });
+      }
+    }
+
+    return result;
+  })();
 
   return (
     <div style={{ width: "100%", userSelect: "none" }}>
@@ -590,169 +728,333 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
               strokeDasharray={`${4 / scale} ${4 / scale}`}
             />
 
-            {/* 1) 전세계 뷰(scale < 2.2)에서 유럽 12곳 통합 클러스터 배지 */}
-            {isEuropeClustered && (
+            {/* 1) 전세계 광역 뷰(scale < 1.85): 작은 겹침 라벨 대신 4대 권역 대형 허브 카드로 모바일 가독성 극대화 */}
+            {isWorldOverview ? (
               <g>
-                {museums
-                  .filter((m) => m.region === "europe")
-                  .map((m) => (
-                    <circle
-                      key={`eur-dot-${m.id}`}
-                      cx={m.mapX}
-                      cy={m.mapY}
-                      r={(m.id === selectedMuseumId ? 5.2 : 3.5) / scale}
-                      fill={m.id === selectedMuseumId ? "#FACC15" : "#38BDF8"}
-                      stroke="#FFFFFF"
-                      strokeWidth={1 / scale}
-                    />
-                  ))}
-
-                <line
-                  x1={520}
-                  y1={168}
-                  x2={520}
-                  y2={112}
-                  stroke="#FACC15"
-                  strokeWidth={1.8 / scale}
-                  strokeDasharray={`${3 / scale} ${2 / scale}`}
-                />
-                <g
-                  data-map-pin="true"
-                  transform={`translate(520, 95) scale(${1 / scale})`}
-                  onClick={(e) => {
-                    if (movedDistRef.current > 8) return;
-                    e.stopPropagation();
-                    applyRegionPreset("europe");
-                  }}
-                  style={{ cursor: "pointer" }}
-                >
-                  <rect
-                    x={-88}
-                    y={-18}
-                    width={176}
-                    height={34}
-                    rx={17}
-                    fill="#1E293B"
-                    stroke="#FACC15"
-                    strokeWidth={2}
-                    filter="url(#badge-shadow)"
-                  />
-                  <text x={0} y={-4} textAnchor="middle" fill="#FACC15" fontSize={10.5} fontWeight="800">
-                    🏰 유럽·유라시아 12대 미술관
-                  </text>
-                  <text x={0} y={9} textAnchor="middle" fill="#FFFFFF" fontSize={9.5} fontWeight="700">
-                    🔍 터치하여 4.2배 확대 보기
-                  </text>
-                </g>
-              </g>
-            )}
-
-            {/* 2) 6대주 27개 미술관 핀 & 콜아웃 배지 */}
-            {museums.map((museum) => {
-              if (isEuropeClustered && museum.region === "europe" && museum.id !== selectedMuseumId) {
-                return null;
-              }
-
-              const isSelected = museum.id === selectedMuseumId;
-              const isHovered = museum.id === hoveredMuseumId;
-              const isVisited = visitedMuseumIds.includes(museum.id);
-
-              const offset = CALLOUT_OFFSETS_PX[museum.id] || {
-                dx: 0,
-                dy: -32,
-                shortTitle: `${museum.flag} ${museum.city}`,
-              };
-
-              const effectiveDx = isEuropeClustered && museum.region === "europe" ? -68 : offset.dx;
-              const effectiveDy = isEuropeClustered && museum.region === "europe" ? 28 : offset.dy;
-
-              const targetX = museum.mapX + effectiveDx / scale;
-              const targetY = museum.mapY + effectiveDy / scale;
-
-              return (
-                <g
-                  key={museum.id}
-                  data-map-pin="true"
-                  onClick={(e) => {
-                    if (movedDistRef.current > 8) return;
-                    e.stopPropagation();
-                    focusMuseum(museum);
-                  }}
-                  onMouseEnter={() => setHoveredMuseumId(museum.id)}
-                  onMouseLeave={() => setHoveredMuseumId(null)}
-                  style={{ cursor: "pointer" }}
-                >
-                  {isSelected && (
-                    <circle
-                      cx={museum.mapX}
-                      cy={museum.mapY}
-                      r={9.5 / scale}
-                      fill="rgba(250, 204, 21, 0.28)"
-                      stroke="#FACC15"
-                      strokeWidth={1.5 / scale}
-                    />
-                  )}
-                  <circle
-                    cx={museum.mapX}
-                    cy={museum.mapY}
-                    r={(isSelected ? 4.8 : 3.6) / scale}
-                    fill={isSelected ? "#FACC15" : museum.badgeColor}
-                    stroke="#FFFFFF"
-                    strokeWidth={1.3 / scale}
-                  />
-
-                  <line
-                    x1={museum.mapX}
-                    y1={museum.mapY}
-                    x2={targetX}
-                    y2={targetY}
-                    stroke={isSelected ? "#FACC15" : "rgba(226, 232, 240, 0.72)"}
-                    strokeWidth={(isSelected ? 2.0 : 1.2) / scale}
-                  />
-
-                  <g transform={`translate(${targetX}, ${targetY}) scale(${1 / scale})`}>
-                    <rect
-                      x={-56}
-                      y={-12}
-                      width={112}
-                      height={24}
-                      rx={12}
-                      fill={isSelected ? "#FACC15" : isHovered ? "#1E3A8A" : "rgba(15, 23, 42, 0.92)"}
-                      stroke={isSelected ? "#FFFFFF" : museum.badgeColor}
-                      strokeWidth={isSelected ? 2.0 : 1.4}
-                      filter="url(#badge-shadow)"
-                    />
-
-                    <text
-                      x={isVisited ? -5 : 0}
-                      y={1}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fill={isSelected ? "#0F172A" : "#F8FAFC"}
-                      fontSize={10}
-                      fontWeight="800"
+                {/* 모든 27개 미술관 위치 빛나는 도트 표시 */}
+                {museums.map((m) => {
+                  const isSel = m.id === selectedMuseumId;
+                  return (
+                    <g
+                      key={`overview-dot-${m.id}`}
+                      data-map-pin="true"
+                      onClick={(e) => {
+                        if (movedDistRef.current > 8) return;
+                        e.stopPropagation();
+                        focusMuseum(m);
+                      }}
+                      style={{ cursor: "pointer" }}
                     >
-                      {offset.shortTitle}
-                    </text>
+                      <circle cx={m.mapX} cy={m.mapY} r={(14 * uPerPx) / scale} fill="transparent" />
+                      {isSel && (
+                        <circle
+                          cx={m.mapX}
+                          cy={m.mapY}
+                          r={(9 * uPerPx) / scale}
+                          fill="rgba(250, 204, 21, 0.28)"
+                          stroke="#FACC15"
+                          strokeWidth={(1.8 * uPerPx) / scale}
+                        />
+                      )}
+                      <circle
+                        cx={m.mapX}
+                        cy={m.mapY}
+                        r={((isSel ? 5.2 : 3.6) * uPerPx) / scale}
+                        fill={isSel ? "#FACC15" : "#38BDF8"}
+                        stroke="#FFFFFF"
+                        strokeWidth={(1.3 * uPerPx) / scale}
+                      />
+                    </g>
+                  );
+                })}
 
-                    {isVisited && (
-                      <g transform="translate(44, 0)">
-                        <circle r={7} fill="#10B981" stroke="#FFFFFF" strokeWidth={1.1} />
-                        <text
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fill="#FFFFFF"
-                          fontSize={8}
-                          fontWeight="900"
-                        >
-                          ✓
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                </g>
-              );
-            })}
+                {/* 4대 권역 대형 허브 라벨 (CSS 12.5px 제목 + 10px 부제, 카드 간 넉넉한 여백 확보) */}
+                {(() => {
+                  const topCardW = Math.min(144, (containerSize.w - 30) / 2) * uPerPx;
+                  const botAvailW = Math.max(240, containerSize.w - 64); // 우측 하단 줌 버튼(54px) 완전 회피
+                  const botCardW = Math.min(132, (botAvailW - 14) / 2) * uPerPx;
+                  const cardH = 44 * uPerPx;
+                  const topY = (visMinY + 34 * uPerPx - translateY) / scale;
+                  const botY = (visMaxY - 34 * uPerPx - translateY) / scale;
+                  const topLeftX = (visMinX + 10 * uPerPx + topCardW / 2 - translateX) / scale;
+                  const topRightX = (visMaxX - 10 * uPerPx - topCardW / 2 - translateX) / scale;
+                  const botLeftX = (visMinX + 10 * uPerPx + botCardW / 2 - translateX) / scale;
+                  const botRightX = (visMinX + 10 * uPerPx + botCardW + 10 * uPerPx + botCardW / 2 - translateX) / scale;
+
+                  const hubs = [
+                    {
+                      region: "americas" as RegionKey,
+                      anchorX: 256,
+                      anchorY: 230,
+                      boxX: topLeftX,
+                      boxY: topY,
+                      cardW: topCardW,
+                      title: "🗽 북미 · 중남미",
+                      sub: "뉴욕 · 시카고 등 6곳",
+                      accent: "#38BDF8",
+                    },
+                    {
+                      region: "europe" as RegionKey,
+                      anchorX: 520,
+                      anchorY: 168,
+                      boxX: topRightX,
+                      boxY: topY,
+                      cardW: topCardW,
+                      title: "🏰 유럽 · 유라시아",
+                      sub: "파리 · 런던 · 로마 12곳",
+                      accent: "#FACC15",
+                    },
+                    {
+                      region: "mea_oceania" as RegionKey,
+                      anchorX: 650,
+                      anchorY: 290,
+                      boxX: botLeftX,
+                      boxY: botY,
+                      cardW: botCardW,
+                      title: "🐪 중동 · 호주",
+                      sub: "카이로·아부다비 3곳",
+                      accent: "#F472B6",
+                    },
+                    {
+                      region: "asia" as RegionKey,
+                      anchorX: 838,
+                      anchorY: 232,
+                      boxX: botRightX,
+                      boxY: botY,
+                      cardW: botCardW,
+                      title: "🏯 아시아 · 한국",
+                      sub: "서울·도쿄·베이징 6곳",
+                      accent: "#34D399",
+                    },
+                  ];
+
+                  return (
+                    <>
+                      {/* 1단계: 점선 지시선을 카드 뒤쪽 레이어에 먼저 렌더링 */}
+                      {hubs.map((hub) => (
+                        <line
+                          key={`hub-line-${hub.region}`}
+                          x1={hub.anchorX}
+                          y1={hub.anchorY}
+                          x2={hub.boxX}
+                          y2={hub.boxY}
+                          stroke={hub.accent}
+                          strokeWidth={(1.5 * uPerPx) / scale}
+                          strokeDasharray={`${(4 * uPerPx) / scale} ${(3 * uPerPx) / scale}`}
+                          opacity={0.8}
+                        />
+                      ))}
+
+                      {/* 2단계: 권역 대형 허브 카드 (겹침 제로) */}
+                      {hubs.map((hub) => {
+                        const isActiveHub = selectedMuseum.region === hub.region;
+                        return (
+                          <g
+                            key={hub.region}
+                            data-map-pin="true"
+                            onClick={(e) => {
+                              if (movedDistRef.current > 8) return;
+                              e.stopPropagation();
+                              applyRegionPreset(hub.region);
+                            }}
+                            style={{ cursor: "pointer" }}
+                            transform={`translate(${hub.boxX}, ${hub.boxY}) scale(${1 / scale})`}
+                          >
+                            <rect
+                              x={-hub.cardW / 2}
+                              y={-cardH / 2}
+                              width={hub.cardW}
+                              height={cardH}
+                              rx={12 * uPerPx}
+                              fill={isActiveHub ? "#1E293B" : "rgba(15, 23, 42, 0.95)"}
+                              stroke={hub.accent}
+                              strokeWidth={(isActiveHub ? 2.2 : 1.6) * uPerPx}
+                              filter="url(#badge-shadow)"
+                            />
+                            <text
+                              x={0}
+                              y={-7.5 * uPerPx}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill={hub.accent}
+                              fontSize={12 * uPerPx}
+                              fontWeight="900"
+                            >
+                              {hub.title}
+                            </text>
+                            <text
+                              x={0}
+                              y={9.5 * uPerPx}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill="#F1F5F9"
+                              fontSize={9.6 * uPerPx}
+                              fontWeight="700"
+                            >
+                              {hub.sub}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </>
+                  );
+                })()}
+              </g>
+            ) : (
+              /* 2) 확대 뷰(scale >= 1.85): 모바일 11.5px/9.8px 대형 2단 라벨 + 충돌 자동 회피로 미술관명·위치명 완벽 구별 */
+              <>
+                {/* 모든 미술관 터치 가능한 핀 도트 먼저 렌더링 */}
+                {museums.map((museum) => {
+                  const isSelected = museum.id === selectedMuseumId;
+                  return (
+                    <g
+                      key={`pin-${museum.id}`}
+                      data-map-pin="true"
+                      onClick={(e) => {
+                        if (movedDistRef.current > 8) return;
+                        e.stopPropagation();
+                        focusMuseum(museum);
+                      }}
+                      onMouseEnter={() => setHoveredMuseumId(museum.id)}
+                      onMouseLeave={() => setHoveredMuseumId(null)}
+                      style={{ cursor: "pointer" }}
+                    >
+                      <circle cx={museum.mapX} cy={museum.mapY} r={(15 * uPerPx) / scale} fill="transparent" />
+                      {isSelected && (
+                        <circle
+                          cx={museum.mapX}
+                          cy={museum.mapY}
+                          r={(9.5 * uPerPx) / scale}
+                          fill="rgba(250, 204, 21, 0.32)"
+                          stroke="#FACC15"
+                          strokeWidth={(1.8 * uPerPx) / scale}
+                        />
+                      )}
+                      <circle
+                        cx={museum.mapX}
+                        cy={museum.mapY}
+                        r={((isSelected ? 5.6 : 4.2) * uPerPx) / scale}
+                        fill={isSelected ? "#FACC15" : museum.badgeColor}
+                        stroke="#FFFFFF"
+                        strokeWidth={(1.5 * uPerPx) / scale}
+                      />
+                    </g>
+                  );
+                })}
+
+                {/* 충돌 없이 배치된 대형 2단 라벨 (지시선을 먼저 그리고 카드를 위에 올려 글자를 절대 가로지르지 않도록 분리) */}
+                {(() => {
+                  const pillW = 122 * uPerPx;
+                  const pillH = 38 * uPerPx;
+                  const renderOrder = [...museums]
+                    .filter((m) => placedZoomLabels.has(m.id))
+                    .sort((a, b) => (a.id === selectedMuseumId ? 1 : b.id === selectedMuseumId ? -1 : 0));
+
+                  return (
+                    <>
+                      {/* 1단계: 모든 지시선을 카드 뒤쪽 레이어에 렌더링 */}
+                      {renderOrder.map((museum) => {
+                        const pos = placedZoomLabels.get(museum.id)!;
+                        const isSelected = museum.id === selectedMuseumId;
+                        return (
+                          <line
+                            key={`line-${museum.id}`}
+                            x1={museum.mapX}
+                            y1={museum.mapY}
+                            x2={pos.targetX}
+                            y2={pos.targetY}
+                            stroke={isSelected ? "#FACC15" : "rgba(226, 232, 240, 0.72)"}
+                            strokeWidth={((isSelected ? 2 : 1.3) * uPerPx) / scale}
+                          />
+                        );
+                      })}
+
+                      {/* 2단계: 대형 2단 라벨 카드 (선택된 미술관은 맨 마지막에 그려 최상단 유지) */}
+                      {renderOrder.map((museum) => {
+                        const pos = placedZoomLabels.get(museum.id)!;
+                        const isSelected = museum.id === selectedMuseumId;
+                        const isHovered = museum.id === hoveredMuseumId;
+                        const isVisited = visitedMuseumIds.includes(museum.id);
+                        const offset = CALLOUT_OFFSETS_PX[museum.id] || {
+                          dx: 0,
+                          dy: -90,
+                          shortTitle: `${museum.flag} ${museum.name}`,
+                        };
+
+                        return (
+                          <g
+                            key={`label-${museum.id}`}
+                            data-map-pin="true"
+                            onClick={(e) => {
+                              if (movedDistRef.current > 8) return;
+                              e.stopPropagation();
+                              focusMuseum(museum);
+                            }}
+                            onMouseEnter={() => setHoveredMuseumId(museum.id)}
+                            onMouseLeave={() => setHoveredMuseumId(null)}
+                            style={{ cursor: "pointer" }}
+                            transform={`translate(${pos.targetX}, ${pos.targetY}) scale(${1 / scale})`}
+                          >
+                            <rect
+                              x={-pillW / 2}
+                              y={-pillH / 2}
+                              width={pillW}
+                              height={pillH}
+                              rx={10 * uPerPx}
+                              fill={isSelected ? "#FACC15" : isHovered ? "#1E3A8A" : "rgba(15, 23, 42, 0.96)"}
+                              stroke={isSelected ? "#FFFFFF" : museum.badgeColor}
+                              strokeWidth={(isSelected ? 2.2 : 1.5) * uPerPx}
+                              filter="url(#badge-shadow)"
+                            />
+
+                            {/* 1행: 미술관명 (굵은 흰색 / 선택 시 짙은 남색) */}
+                            <text
+                              x={isVisited ? -7 * uPerPx : 0}
+                              y={-6.5 * uPerPx}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill={isSelected ? "#0F172A" : "#FFFFFF"}
+                              fontSize={11.2 * uPerPx}
+                              fontWeight="900"
+                            >
+                              {offset.shortTitle}
+                            </text>
+
+                            {/* 2행: 위치명 도시·국가 (선명한 스카이블루로 미술관명과 명확히 구분) */}
+                            <text
+                              x={isVisited ? -7 * uPerPx : 0}
+                              y={8.5 * uPerPx}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill={isSelected ? "#334155" : "#7DD3FC"}
+                              fontSize={9.6 * uPerPx}
+                              fontWeight="700"
+                            >
+                              {museum.city} · {museum.country}
+                            </text>
+
+                            {isVisited && (
+                              <g transform={`translate(${pillW / 2 - 11 * uPerPx}, 0)`}>
+                                <circle r={7 * uPerPx} fill="#10B981" stroke="#FFFFFF" strokeWidth={1.2 * uPerPx} />
+                                <text
+                                  textAnchor="middle"
+                                  dominantBaseline="central"
+                                  fill="#FFFFFF"
+                                  fontSize={8.5 * uPerPx}
+                                  fontWeight="900"
+                                >
+                                  ✓
+                                </text>
+                              </g>
+                            )}
+                          </g>
+                        );
+                      })}
+                    </>
+                  );
+                })()}
+              </>
+            )}
           </g>
         </svg>
 

@@ -2970,7 +2970,7 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 }}
               >
                 <div style={{ fontSize: "13px", fontWeight: 800, color: "#92400E" }}>
-                  🔍 그림 속 숨은 비밀 포인트 (버튼을 누르면 그림 위에 번호 표시)
+                  🔍 그림 속 숨은 비밀 포인트 (버튼을 누르면 해당 위치로 자동 확대)
                 </div>
                 {activeHotspot && (
                   <button
@@ -2981,13 +2981,15 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                       background: "#FFFFFF",
                       color: "#B45309",
                       borderRadius: "8px",
-                      padding: "3px 8px",
+                      padding: "4px 9px",
                       fontSize: "11px",
                       fontWeight: 800,
                       cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
                     }}
                   >
-                    ✕ 번호 숨기기
+                    ↺ 전체 보기
                   </button>
                 )}
               </div>
@@ -3054,7 +3056,7 @@ export const WorldArtApp: React.FC<WorldArtAppProps> = ({ onBack }) => {
                 </div>
               ) : (
                 <div style={{ fontSize: "12px", color: "#B45309", marginTop: "8px" }}>
-                  👆 위 1·2·3번 버튼 중 궁금한 포인트를 누르면 그림 속 해당 위치에 번호 핀이 나타나며 확대됩니다.
+                  👆 위 1·2·3번 버튼 중 궁금한 포인트를 누르면 그림을 가리지 않고 해당 세부를 자동 확대해 보여줍니다.
                 </div>
               )}
             </div>

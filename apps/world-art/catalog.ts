@@ -1834,8 +1834,8 @@ export const MASTERPIECES: MasterpieceItem[] = [
     secretPoints: [
       {
         id: "bv_1",
-        x: 50,
-        y: 42,
+        x: 57,
+        y: 34,
         label: "순금 가루로 빛나는 긴 금발",
         detail: "바람에 물결치는 비너스의 머리카락 결마다 실제 금분(Gold leaf) 하이라이트가 입혀져 신성한 아름다움을 강조합니다.",
       },
