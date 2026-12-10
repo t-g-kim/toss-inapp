@@ -38,7 +38,7 @@ const HOST_COUNTRY_TO_MUSEUM: Record<string, string> = {
 };
 
 /**
- * 27개 미술관별 방사형 지시선(Leader-Line) 화면 픽셀 오프셋 (수학적 충돌 0% 검증 완료)
+ * 27개 미술관별 방사형 지시선(Leader-Line) 화면 픽셀 오프셋
  */
 const CALLOUT_OFFSETS_PX: Record<string, { dx: number; dy: number; shortTitle: string }> = {
   // 북미·중남미 (6곳)
@@ -91,6 +91,16 @@ const REGION_CAMERA: Record<
   mea_oceania: { scale: 1.75, centerX: 735, centerY: 325, label: "🐪 중동·아프리카·호주", badge: "3곳" },
 };
 
+const MIN_SCALE = 1.0;
+const MAX_SCALE = 6.0;
+
+function clampCenter(x: number, y: number): { x: number; y: number } {
+  return {
+    x: Math.max(80, Math.min(940, x)),
+    y: Math.max(60, Math.min(465, y)),
+  };
+}
+
 export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
   museums,
   masterpieces,
@@ -102,9 +112,21 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
 }) => {
   const [scale, setScale] = useState<number>(1.0);
   const [center, setCenter] = useState<{ x: number; y: number }>({ x: 520, y: 255 });
-  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isInteracting, setIsInteracting] = useState<boolean>(false);
   const [hoveredMuseumId, setHoveredMuseumId] = useState<string | null>(null);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const pinchRef = useRef<{
+    startDist: number;
+    startScale: number;
+    startCenter: { x: number; y: number };
+    startMid: { x: number; y: number };
+  } | null>(null);
+  const movedDistRef = useRef<number>(0);
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const prevMuseumRef = useRef<string>(selectedMuseumId);
 
   const selectedMuseum = museums.find((m) => m.id === selectedMuseumId) || museums[0];
@@ -131,6 +153,26 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
     }
   }, [selectedMuseumId, museums]);
 
+  // 현재 SVG 1픽셀당 viewBox 단위 계산 (모바일/데스크톱 1:1 손가락 추적)
+  const getSvgUnitsPerPixel = () => {
+    const rect = mapContainerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return 2.5;
+    const scaleX = rect.width / 1000;
+    const scaleY = rect.height / 520;
+    const meetScale = Math.min(scaleX, scaleY);
+    return meetScale > 0 ? 1 / meetScale : 2.5;
+  };
+
+  // 화면 좌표를 현재 지도 viewBox 좌표로 변환
+  const clientToMapCoord = (clientX: number, clientY: number) => {
+    const rect = mapContainerRef.current?.getBoundingClientRect();
+    if (!rect) return center;
+    const unitsPerPx = getSvgUnitsPerPixel();
+    const offsetX = (clientX - (rect.left + rect.width / 2)) * unitsPerPx;
+    const offsetY = (clientY - (rect.top + rect.height / 2)) * unitsPerPx;
+    return clampCenter(center.x + offsetX / scale, center.y + offsetY / scale);
+  };
+
   const applyRegionPreset = (region: RegionKey) => {
     onChangeRegion(region);
     const preset = REGION_CAMERA[region];
@@ -151,48 +193,157 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
     }
   };
 
-  const handleZoomStep = (delta: number) => {
-    const next = Math.max(1.0, Math.min(6.0, Number((scale + delta).toFixed(2))));
-    setScale(next);
-    if (next <= 1.05) {
+  const applyZoom = (nextScale: number, focusPoint?: { x: number; y: number }) => {
+    const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number(nextScale.toFixed(2))));
+    setScale(clamped);
+    if (clamped <= 1.05) {
       setCenter({ x: 520, y: 255 });
       onChangeRegion("all");
+    } else if (focusPoint) {
+      setCenter(clampCenter(focusPoint.x, focusPoint.y));
     }
+  };
+
+  const handleZoomMultiply = (factor: number) => {
+    const next = scale * factor;
+    applyZoom(next);
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.55 : -0.55;
-    handleZoomStep(delta);
+    const factor = e.deltaY < 0 ? 1.28 : 0.78;
+    const next = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number((scale * factor).toFixed(2))));
+    if (next > scale) {
+      const target = clientToMapCoord(e.clientX, e.clientY);
+      const blend = 0.35;
+      applyZoom(next, {
+        x: center.x + (target.x - center.x) * blend,
+        y: center.y + (target.y - center.y) * blend,
+      });
+    } else {
+      applyZoom(next);
+    }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: center.x,
-      origY: center.y,
-    };
+    // 컨트롤 버튼 위에서는 지도 드래그/핀치 무시
+    if ((e.target as HTMLElement).closest("[data-map-control='true']")) return;
+
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    movedDistRef.current = 0;
+
+    if (pointersRef.current.size === 1) {
+      setIsInteracting(true);
+      dragRef.current = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: center.x,
+        origY: center.y,
+      };
+      pinchRef.current = null;
+    } else if (pointersRef.current.size === 2) {
+      // 두 손가락 핀치 줌 시작
+      setIsInteracting(true);
+      dragRef.current = null;
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      pinchRef.current = {
+        startDist: Math.max(10, dist),
+        startScale: scale,
+        startCenter: { ...center },
+        startMid: mid,
+      };
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragRef.current) return;
-    const dx = (e.clientX - dragRef.current.startX) * (1.45 / scale);
-    const dy = (e.clientY - dragRef.current.startY) * (1.45 / scale);
-    setCenter({
-      x: Math.max(100, Math.min(920, dragRef.current.origX - dx)),
-      y: Math.max(70, Math.min(455, dragRef.current.origY - dy)),
-    });
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const unitsPerPx = getSvgUnitsPerPixel();
+
+    // 2손가락 핀치 줌 + 패닝 동시 지원
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const ratio = dist / pinchRef.current.startDist;
+      const nextScale = Math.max(
+        MIN_SCALE,
+        Math.min(MAX_SCALE, Number((pinchRef.current.startScale * ratio).toFixed(2)))
+      );
+
+      const panDx = ((mid.x - pinchRef.current.startMid.x) * unitsPerPx) / nextScale;
+      const panDy = ((mid.y - pinchRef.current.startMid.y) * unitsPerPx) / nextScale;
+
+      movedDistRef.current = 99;
+      setScale(nextScale);
+      setCenter(
+        clampCenter(pinchRef.current.startCenter.x - panDx, pinchRef.current.startCenter.y - panDy)
+      );
+      return;
+    }
+
+    // 1손가락 패닝
+    if (pointersRef.current.size === 1 && dragRef.current) {
+      const rawDx = e.clientX - dragRef.current.startX;
+      const rawDy = e.clientY - dragRef.current.startY;
+      movedDistRef.current = Math.max(movedDistRef.current, Math.hypot(rawDx, rawDy));
+      if (movedDistRef.current < 3) return;
+
+      const dx = (rawDx * unitsPerPx) / scale;
+      const dy = (rawDy * unitsPerPx) / scale;
+      setCenter(clampCenter(dragRef.current.origX - dx, dragRef.current.origY - dy));
+    }
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    dragRef.current = null;
+  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wasSingleTap =
+      pointersRef.current.size === 1 && movedDistRef.current < 8 && !pinchRef.current;
+
+    pointersRef.current.delete(e.pointerId);
+
+    if (pointersRef.current.size === 1) {
+      // 핀치에서 손가락 하나 떼면 남은 손가락으로 부드럽게 드래그 전환
+      const remaining = Array.from(pointersRef.current.values())[0];
+      pinchRef.current = null;
+      dragRef.current = {
+        startX: remaining.x,
+        startY: remaining.y,
+        origX: center.x,
+        origY: center.y,
+      };
+      return;
+    }
+
+    if (pointersRef.current.size === 0) {
+      setIsInteracting(false);
+      dragRef.current = null;
+      pinchRef.current = null;
+
+      // 모바일/웹 더블탭으로 해당 지점 즉시 2배 확대 (최대 배율 도달 시 1x 초기화)
+      if (wasSingleTap && !(e.target as HTMLElement).closest("[data-map-pin='true'], [data-map-control='true']")) {
+        const now = Date.now();
+        const prev = lastTapRef.current;
+        if (prev && now - prev.time < 300 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 36) {
+          lastTapRef.current = null;
+          if (scale >= 4.2) {
+            applyRegionPreset("all");
+          } else {
+            const tapMapCoord = clientToMapCoord(e.clientX, e.clientY);
+            applyZoom(Math.min(MAX_SCALE, scale * 1.9), tapMapCoord);
+          }
+        } else {
+          lastTapRef.current = { time: now, x: e.clientX, y: e.clientY };
+        }
+      }
+    }
   };
 
   const translateX = 500 - center.x * scale;
   const translateY = 260 - center.y * scale;
+  const sliderPct = ((scale - MIN_SCALE) / (MAX_SCALE - MIN_SCALE)) * 100;
 
   return (
     <div style={{ width: "100%", userSelect: "none" }}>
@@ -228,6 +379,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                 alignItems: "center",
                 gap: "5px",
                 transition: "all 0.18s ease",
+                whiteSpace: "nowrap",
               }}
             >
               <span>{item.label}</span>
@@ -247,30 +399,35 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
         })}
       </div>
 
-      {/* 지도 상단 컨트롤 바 (지도 내부 핀을 전혀 가리지 않도록 지도 바로 위에 분리 배치) */}
+      {/* 지도 상단 컨트롤 바 */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: "6px",
           background: "#0F172A",
           color: "#E2E8F0",
           padding: "8px 12px",
           borderRadius: "16px 16px 0 0",
           borderBottom: "1px solid rgba(255,255,255,0.1)",
-          fontSize: "11.5px",
+          fontSize: "11px",
           fontWeight: 700,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <span>🧭 드래그 이동 · 핀/국가 터치</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            🤏 두 손가락·더블탭 확대
+          </span>
           <span
             style={{
-              background: "rgba(250, 204, 21, 0.18)",
+              background: "rgba(250, 204, 21, 0.2)",
               color: "#FACC15",
-              padding: "1px 7px",
+              padding: "2px 7px",
               borderRadius: "6px",
               fontWeight: 800,
+              whiteSpace: "nowrap",
+              flexShrink: 0,
             }}
           >
             {scale.toFixed(1)}x
@@ -289,32 +446,37 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
             fontSize: "11px",
             fontWeight: 800,
             cursor: "pointer",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
           }}
         >
-          {scale < 2.2 ? "🔍 유럽 9곳 확대" : "🌍 전세계 1x 보기"}
+          {scale < 2.2 ? "🔍 유럽 12곳 확대" : "🌍 전세계 1x"}
         </button>
       </div>
 
-      {/* 메인 세계지도 캔버스 (내부 오버레이를 최소화하여 21개 핀 전체가 100% 시원하게 노출됨) */}
+      {/* 메인 세계지도 캔버스 (멀티터치 핀치 줌 + 더블탭 확대 + 1:1 드래그 이동) */}
       <div
+        ref={mapContainerRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        onPointerLeave={handlePointerUpOrCancel}
         onWheel={handleWheel}
         style={{
           position: "relative",
           width: "100%",
-          height: "350px",
+          height: "340px",
           overflow: "hidden",
           background: "radial-gradient(circle at 50% 42%, #0F2942 0%, #0A192F 62%, #060D1A 100%)",
           borderLeft: "1px solid #1E293B",
           borderRight: "1px solid #1E293B",
-          cursor: isDragging ? "grabbing" : "grab",
+          cursor: isInteracting ? "grabbing" : "grab",
           touchAction: "none",
         }}
       >
         <svg
+          ref={svgRef}
           viewBox="0 0 1000 520"
           width="100%"
           height="100%"
@@ -334,7 +496,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
           <g
             transform={`translate(${translateX}, ${translateY}) scale(${scale})`}
             style={{
-              transition: isDragging ? "none" : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+              transition: isInteracting ? "none" : "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
             {/* 위도/경도 격자선 */}
@@ -373,6 +535,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                   key={country.id}
                   d={country.d}
                   onClick={(e) => {
+                    if (movedDistRef.current > 8) return;
                     if (mappedMuseumId) {
                       e.stopPropagation();
                       const target = museums.find((m) => m.id === mappedMuseumId);
@@ -427,7 +590,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
               strokeDasharray={`${4 / scale} ${4 / scale}`}
             />
 
-            {/* 1) 전세계 뷰(scale < 2.2)에서 유럽 9곳은 깔끔한 통합 클러스터 허브 배지로 묶어 표시 */}
+            {/* 1) 전세계 뷰(scale < 2.2)에서 유럽 12곳 통합 클러스터 배지 */}
             {isEuropeClustered && (
               <g>
                 {museums
@@ -454,17 +617,19 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                   strokeDasharray={`${3 / scale} ${2 / scale}`}
                 />
                 <g
+                  data-map-pin="true"
                   transform={`translate(520, 95) scale(${1 / scale})`}
                   onClick={(e) => {
+                    if (movedDistRef.current > 8) return;
                     e.stopPropagation();
                     applyRegionPreset("europe");
                   }}
                   style={{ cursor: "pointer" }}
                 >
                   <rect
-                    x={-84}
+                    x={-88}
                     y={-18}
-                    width={168}
+                    width={176}
                     height={34}
                     rx={17}
                     fill="#1E293B"
@@ -482,7 +647,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
               </g>
             )}
 
-            {/* 2) 6대주 21개 미술관 핀 & 방사형 지시선(Leader-Line) 콜아웃 배지 */}
+            {/* 2) 6대주 27개 미술관 핀 & 콜아웃 배지 */}
             {museums.map((museum) => {
               if (isEuropeClustered && museum.region === "europe" && museum.id !== selectedMuseumId) {
                 return null;
@@ -507,7 +672,9 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
               return (
                 <g
                   key={museum.id}
+                  data-map-pin="true"
                   onClick={(e) => {
+                    if (movedDistRef.current > 8) return;
                     e.stopPropagation();
                     focusMuseum(museum);
                   }}
@@ -515,7 +682,6 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                   onMouseLeave={() => setHoveredMuseumId(null)}
                   style={{ cursor: "pointer" }}
                 >
-                  {/* 실제 지리적 도시 위치 고정점 (Anchor Beacon) */}
                   {isSelected && (
                     <circle
                       cx={museum.mapX}
@@ -535,7 +701,6 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                     strokeWidth={1.3 / scale}
                   />
 
-                  {/* 도시 고정점과 캡슐 배지를 잇는 지시선 */}
                   <line
                     x1={museum.mapX}
                     y1={museum.mapY}
@@ -545,7 +710,6 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                     strokeWidth={(isSelected ? 2.0 : 1.2) / scale}
                   />
 
-                  {/* 캡슐형 미술관 배지 */}
                   <g transform={`translate(${targetX}, ${targetY}) scale(${1 / scale})`}>
                     <rect
                       x={-56}
@@ -571,7 +735,6 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
                       {offset.shortTitle}
                     </text>
 
-                    {/* 방문 스탬프 체크 마크 */}
                     {isVisited && (
                       <g transform="translate(44, 0)">
                         <circle r={7} fill="#10B981" stroke="#FFFFFF" strokeWidth={1.1} />
@@ -593,49 +756,60 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
           </g>
         </svg>
 
-        {/* 우측 하단: 컴팩트 확대/축소/초기화 컨트롤 버튼 */}
+        {/* 우측 하단: 터치 친화적 대형 확대/축소/초기화 버튼 (pointerDown 전파 차단으로 드래그 간섭 제거) */}
         <div
+          data-map-control="true"
+          onPointerDown={(e) => e.stopPropagation()}
           style={{
             position: "absolute",
             right: "10px",
             bottom: "10px",
             display: "flex",
             flexDirection: "column",
-            gap: "4px",
+            gap: "6px",
+            zIndex: 10,
           }}
         >
           <button
             type="button"
-            onClick={() => handleZoomStep(0.8)}
+            onClick={() => handleZoomMultiply(1.45)}
             aria-label="지도 확대"
             style={{
-              width: "32px",
-              height: "32px",
-              borderRadius: "9px",
-              border: "1px solid rgba(255,255,255,0.22)",
-              background: "rgba(15, 23, 42, 0.88)",
+              width: "38px",
+              height: "38px",
+              borderRadius: "11px",
+              border: "1px solid rgba(255,255,255,0.28)",
+              background: "rgba(15, 23, 42, 0.92)",
               color: "#FFFFFF",
-              fontSize: "17px",
+              fontSize: "20px",
               fontWeight: 800,
               cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
             }}
           >
             +
           </button>
           <button
             type="button"
-            onClick={() => handleZoomStep(-0.8)}
+            onClick={() => handleZoomMultiply(0.68)}
             aria-label="지도 축소"
             style={{
-              width: "32px",
-              height: "32px",
-              borderRadius: "9px",
-              border: "1px solid rgba(255,255,255,0.22)",
-              background: "rgba(15, 23, 42, 0.88)",
+              width: "38px",
+              height: "38px",
+              borderRadius: "11px",
+              border: "1px solid rgba(255,255,255,0.28)",
+              background: "rgba(15, 23, 42, 0.92)",
               color: "#FFFFFF",
-              fontSize: "17px",
+              fontSize: "20px",
               fontWeight: 800,
               cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
             }}
           >
             −
@@ -645,15 +819,16 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
             onClick={() => applyRegionPreset("all")}
             aria-label="지도 초기화"
             style={{
-              width: "32px",
-              height: "26px",
-              borderRadius: "9px",
-              border: "1px solid rgba(255,255,255,0.22)",
-              background: "rgba(30, 41, 59, 0.92)",
+              width: "38px",
+              height: "30px",
+              borderRadius: "10px",
+              border: "1px solid rgba(147,197,253,0.45)",
+              background: "rgba(30, 41, 59, 0.95)",
               color: "#93C5FD",
-              fontSize: "10.5px",
+              fontSize: "11px",
               fontWeight: 800,
               cursor: "pointer",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
             }}
           >
             1x
@@ -661,7 +836,68 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
         </div>
       </div>
 
-      {/* 지도 하단 선택된 미술관 요약 바 (지도 캔버스를 가리지 않고 하단에 연결) */}
+      {/* 한 손 엄지용 실시간 배율 슬라이더 + 원클릭 줌 프리셋 */}
+      <div
+        style={{
+          background: "#132038",
+          borderLeft: "1px solid #1E293B",
+          borderRight: "1px solid #1E293B",
+          borderTop: "1px solid rgba(255,255,255,0.08)",
+          padding: "8px 12px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+        }}
+      >
+        <span style={{ fontSize: "11px", fontWeight: 800, color: "#93C5FD", whiteSpace: "nowrap", flexShrink: 0 }}>
+          🔍 배율
+        </span>
+        <input
+          type="range"
+          min={MIN_SCALE}
+          max={MAX_SCALE}
+          step={0.1}
+          value={scale}
+          aria-label="세계지도 확대 배율"
+          onChange={(e) => applyZoom(Number(e.target.value))}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            width: "100%",
+            height: "6px",
+            borderRadius: "999px",
+            cursor: "pointer",
+            background: `linear-gradient(to right, #3182F6 0%, #3182F6 ${sliderPct}%, #334155 ${sliderPct}%, #334155 100%)`,
+          }}
+        />
+        <div style={{ display: "flex", gap: "3px", flexShrink: 0 }}>
+          {[1, 2.5, 4.2, 6].map((preset) => {
+            const active = Math.abs(scale - preset) < 0.3;
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => (preset === 1 ? applyRegionPreset("all") : applyZoom(preset))}
+                style={{
+                  border: "none",
+                  borderRadius: "7px",
+                  padding: "4px 5px",
+                  fontSize: "10px",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  background: active ? "#3182F6" : "rgba(255,255,255,0.1)",
+                  color: active ? "#FFFFFF" : "#CBD5E1",
+                }}
+              >
+                {preset}x
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 지도 하단 선택된 미술관 요약 바 */}
       <div
         style={{
           background: "#0F172A",
@@ -695,6 +931,7 @@ export const WorldMapViewer: React.FC<WorldMapViewerProps> = ({
         <span
           style={{
             flexShrink: 0,
+            whiteSpace: "nowrap",
             background: selectedMuseum.badgeColor,
             color: "#FFFFFF",
             fontSize: "11px",

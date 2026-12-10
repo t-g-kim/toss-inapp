@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { MasterpieceItem, SecretHotspot } from "./catalog";
 
 interface ArtworkVisualizerProps {
@@ -11,11 +11,15 @@ interface ArtworkVisualizerProps {
   framed?: boolean;
 }
 
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+
 /**
- * 실제 고해상도 명화 원화 이미지 + 인터랙티브 3.5x 돋보기 렌더러
- * - 평소(activeHotspotId === null)에는 번호 핀 없이 100% 깨끗한 원화를 보여줍니다.
- * - 하단 1·2·3 버튼을 누르면 실제 이미지 렌더링 크기(imgWrapperRef)를 기준으로 정밀 계산된 좌표로 클로즈업되며,
- *   확대된 그림 위에서도 다른 번호 핀을 직접 터치해 바로 이동할 수 있습니다.
+ * 실제 고해상도 명화 원화 이미지 + 인터랙티브 4.0x 멀티터치 돋보기 렌더러
+ * - '비율 액자(fill)': 그림의 실제 가로/세로 비율(naturalWidth/naturalHeight)에 맞춰 골드 액자 높이를 자동 조절하여
+ *   왜곡·잘림·검은 여백 없이 100% 원화 비율 그대로 액자를 꽉 채웁니다.
+ * - '고정 액자(fit)': 일정 높이 안에서 원화 전체를 감상할 수 있습니다.
+ * - 두 손가락 핀치 줌, 더블탭 확대, 배율 슬라이더, 1:1 손가락 드래그 패닝을 모두 지원합니다.
  */
 export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
   artwork,
@@ -27,21 +31,87 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
 }) => {
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const [fitMode, setFitMode] = useState<"contain" | "cover">(interactive ? "contain" : "cover");
-  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const imgWrapperRef = useRef<HTMLDivElement | null>(null);
+  // interactive 모드 기본값은 원화 비율에 맞춰 액자를 자동 채우는 "fill" 모드
+  const [fitMode, setFitMode] = useState<"fill" | "fixed">(interactive ? "fill" : "fixed");
+  const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
+  const [viewportWidth, setViewportWidth] = useState<number>(340);
 
-  // 다른 작품 선택 시 줌/패닝/에러 상태 초기화
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const imgWrapperRef = useRef<HTMLDivElement | null>(null);
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const pinchRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    startPan: { x: number; y: number };
+    startMid: { x: number; y: number };
+  } | null>(null);
+  const movedDistRef = useRef<number>(0);
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
+
+  // 컨테이너 가로폭 추적 (비율 맞춤 액자 높이 정확 계산용)
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const update = () => {
+      if (el.clientWidth > 0) setViewportWidth(el.clientWidth);
+    };
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+  }, []);
+
+  // 다른 작품 선택 시 상태 초기화
   useEffect(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
     setImgError(false);
-    setFitMode(interactive ? "contain" : "cover");
+    setNaturalSize(null);
+    setFitMode(interactive ? "fill" : "fixed");
   }, [artwork.id, interactive]);
 
-  // 비밀 포인트 선택 시 실제 렌더링된 그림 폭/높이(offsetWidth/Height)에 비례해 정밀 클로즈업
+  // 현재 프레임 높이 계산:
+  // - interactive + "fill" 모드: 그림 실제 비율(naturalWidth/naturalHeight)에 100% 맞춰 액자 높이를 동적 조정 (210~440px)
+  // - 그 외("fixed" 또는 카드 썸네일): 지정된 height 사용
+  const framePadding = framed ? 18 : 0;
+  const computedFrameHeight = (() => {
+    if (!interactive || fitMode === "fixed" || !naturalSize) return height;
+    const innerW = Math.max(240, viewportWidth);
+    const idealInnerH = Math.round((innerW * naturalSize.h) / naturalSize.w);
+    const clampedInnerH = Math.max(200, Math.min(430, idealInnerH));
+    return clampedInnerH + framePadding;
+  })();
+
+  const innerHeight = framed ? computedFrameHeight - 18 : computedFrameHeight;
+
+  // 현재 줌 배율에서 그림이 액자 밖으로 벗어나지 않도록 정확한 경계 계산
+  const clampPan = useCallback((x: number, y: number, targetZoom: number) => {
+    if (targetZoom <= 1.01) return { x: 0, y: 0 };
+    const vp = viewportRef.current;
+    const wrap = imgWrapperRef.current;
+    if (!vp || !wrap) {
+      const fallback = (targetZoom - 1) * 140;
+      return {
+        x: Math.max(-fallback, Math.min(fallback, x)),
+        y: Math.max(-fallback, Math.min(fallback, y)),
+      };
+    }
+    const scaledW = wrap.offsetWidth * targetZoom;
+    const scaledH = wrap.offsetHeight * targetZoom;
+    const maxX = Math.max(0, (scaledW - vp.clientWidth) / 2 + 12);
+    const maxY = Math.max(0, (scaledH - vp.clientHeight) / 2 + 12);
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }, []);
+
+  // 비밀 포인트 선택 시 실제 그림 렌더링 영역을 기준으로 해당 좌표를 정확히 화면 중앙으로 클로즈업
   useEffect(() => {
     if (!interactive) return;
     if (!activeHotspotId) {
@@ -52,58 +122,163 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
     const spot = artwork.secretPoints.find((s) => s.id === activeHotspotId);
     if (!spot) return;
 
-    const targetZoom = 2.15;
+    const targetZoom = 2.3;
     setZoom(targetZoom);
 
-    const w = imgWrapperRef.current?.offsetWidth || 260;
-    const h = imgWrapperRef.current?.offsetHeight || 260;
-    const rawX = ((50 - spot.x) / 100) * w * (targetZoom * 0.72);
-    const rawY = ((50 - spot.y) / 100) * h * (targetZoom * 0.72);
-    const maxPanX = (w * (targetZoom - 1)) / 2 + 40;
-    const maxPanY = (h * (targetZoom - 1)) / 2 + 40;
-
-    setPan({
-      x: Math.max(-maxPanX, Math.min(maxPanX, rawX)),
-      y: Math.max(-maxPanY, Math.min(maxPanY, rawY)),
+    // 프레임 높이 변경 직후 레이아웃이 반영된 다음 pan 계산
+    requestAnimationFrame(() => {
+      const w = imgWrapperRef.current?.offsetWidth || viewportWidth;
+      const h = imgWrapperRef.current?.offsetHeight || innerHeight;
+      const rawX = ((50 - spot.x) / 100) * w * targetZoom;
+      const rawY = ((50 - spot.y) / 100) * h * targetZoom;
+      setPan(clampPan(rawX, rawY, targetZoom));
     });
-  }, [activeHotspotId, interactive, artwork.secretPoints]);
+  }, [activeHotspotId, interactive, artwork.secretPoints, clampPan, viewportWidth, innerHeight]);
 
-  const handleZoomChange = (nextZoom: number) => {
-    const clamped = Math.max(1, Math.min(3.5, Number(nextZoom.toFixed(1))));
+  const handleZoomChange = (nextZoom: number, nextPan?: { x: number; y: number }) => {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(nextZoom.toFixed(2))));
     setZoom(clamped);
-    if (clamped === 1) {
+    if (clamped <= 1.01) {
       setPan({ x: 0, y: 0 });
+    } else {
+      const basePan = nextPan || {
+        x: pan.x * (clamped / Math.max(1, zoom)),
+        y: pan.y * (clamped / Math.max(1, zoom)),
+      };
+      setPan(clampPan(basePan.x, basePan.y, clamped));
     }
   };
 
+  const handleToggleFitMode = () => {
+    setFitMode((prev) => (prev === "fill" ? "fixed" : "fill"));
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    onSelectHotspot?.(null);
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.25 : 0.8;
+    handleZoomChange(zoom * factor);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!interactive || zoom <= 1) return;
-    setIsDragging(true);
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
-    };
+    if (!interactive) return;
+    if ((e.target as HTMLElement).closest("[data-hotspot='true']")) return;
+
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    movedDistRef.current = 0;
+
+    if (pointersRef.current.size === 1) {
+      if (zoom > 1) {
+        setIsInteracting(true);
+        dragStartRef.current = {
+          x: e.clientX,
+          y: e.clientY,
+          panX: pan.x,
+          panY: pan.y,
+        };
+      }
+      pinchRef.current = null;
+    } else if (pointersRef.current.size === 2) {
+      setIsInteracting(true);
+      dragStartRef.current = null;
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      pinchRef.current = {
+        startDist: Math.max(10, dist),
+        startZoom: zoom,
+        startPan: { ...pan },
+        startMid: mid,
+      };
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    const maxOffset = (zoom - 1) * 130;
-    setPan({
-      x: Math.max(-maxOffset, Math.min(maxOffset, dragStartRef.current.panX + dx)),
-      y: Math.max(-maxOffset, Math.min(maxOffset, dragStartRef.current.panY + dy)),
-    });
+    if (!interactive || !pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // 두 손가락 핀치 줌
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const ratio = dist / pinchRef.current.startDist;
+      const nextZoom = Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, Number((pinchRef.current.startZoom * ratio).toFixed(2)))
+      );
+      const dx = mid.x - pinchRef.current.startMid.x;
+      const dy = mid.y - pinchRef.current.startMid.y;
+      movedDistRef.current = 99;
+      setZoom(nextZoom);
+      setPan(clampPan(pinchRef.current.startPan.x + dx, pinchRef.current.startPan.y + dy, nextZoom));
+      return;
+    }
+
+    // 1손가락 패닝 (확대된 상태에서만)
+    if (pointersRef.current.size === 1 && dragStartRef.current && zoom > 1) {
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
+      movedDistRef.current = Math.max(movedDistRef.current, Math.hypot(dx, dy));
+      setPan(clampPan(dragStartRef.current.panX + dx, dragStartRef.current.panY + dy, zoom));
+    }
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    dragStartRef.current = null;
+  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    const wasSingleTap =
+      pointersRef.current.size === 1 && movedDistRef.current < 8 && !pinchRef.current;
+
+    pointersRef.current.delete(e.pointerId);
+
+    if (pointersRef.current.size === 1 && zoom > 1) {
+      const remaining = Array.from(pointersRef.current.values())[0];
+      pinchRef.current = null;
+      dragStartRef.current = {
+        x: remaining.x,
+        y: remaining.y,
+        panX: pan.x,
+        panY: pan.y,
+      };
+      return;
+    }
+
+    if (pointersRef.current.size === 0) {
+      setIsInteracting(false);
+      dragStartRef.current = null;
+      pinchRef.current = null;
+
+      // 모바일/웹 더블탭으로 탭한 위치 중심으로 즉시 2.2배 확대 / 원본 복귀
+      if (wasSingleTap && !(e.target as HTMLElement).closest("[data-hotspot='true']")) {
+        const now = Date.now();
+        const prev = lastTapRef.current;
+        if (prev && now - prev.time < 300 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 36) {
+          lastTapRef.current = null;
+          if (zoom > 1.2) {
+            handleZoomChange(1);
+            onSelectHotspot?.(null);
+          } else {
+            const rect = viewportRef.current?.getBoundingClientRect();
+            const targetZoom = 2.4;
+            if (rect) {
+              const offsetX = rect.left + rect.width / 2 - e.clientX;
+              const offsetY = rect.top + rect.height / 2 - e.clientY;
+              handleZoomChange(targetZoom, { x: offsetX * (targetZoom - 1), y: offsetY * (targetZoom - 1) });
+            } else {
+              handleZoomChange(targetZoom);
+            }
+          }
+        } else {
+          lastTapRef.current = { time: now, x: e.clientX, y: e.clientY };
+        }
+      }
+    }
   };
 
-  const innerHeight = framed ? height - 18 : height;
+  const zoomSliderPct = ((zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM)) * 100;
 
   return (
     <div style={{ width: "100%", userSelect: "none" }}>
@@ -112,7 +287,7 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
         style={{
           position: "relative",
           width: "100%",
-          height: `${height}px`,
+          height: `${computedFrameHeight}px`,
           borderRadius: framed ? "18px" : "12px",
           padding: framed ? "9px" : "0px",
           background: framed
@@ -123,22 +298,17 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
             : "none",
           overflow: "hidden",
           boxSizing: "border-box",
+          transition: "height 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <div
+          ref={viewportRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          onDoubleClick={() => {
-            if (!interactive) return;
-            if (zoom > 1) {
-              handleZoomChange(1);
-              onSelectHotspot?.(null);
-            } else {
-              handleZoomChange(2.2);
-            }
-          }}
+          onPointerUp={handlePointerUpOrCancel}
+          onPointerCancel={handlePointerUpOrCancel}
+          onPointerLeave={handlePointerUpOrCancel}
+          onWheel={handleWheel}
           style={{
             position: "relative",
             width: "100%",
@@ -146,9 +316,10 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
             borderRadius: framed ? "11px" : "12px",
             overflow: "hidden",
             background: "#0B0F19",
-            cursor: interactive ? (zoom > 1 ? (isDragging ? "grabbing" : "grab") : "zoom-in") : "pointer",
+            cursor: interactive ? (zoom > 1 ? (isInteracting ? "grabbing" : "grab") : "zoom-in") : "pointer",
             boxShadow: framed ? "inset 0 0 18px rgba(0,0,0,0.65)" : "none",
-            touchAction: zoom > 1 ? "none" : "pan-y",
+            // 인터랙티브 모드에서는 두 손가락 핀치 줌을 브라우저가 가로채지 않도록 touchAction: "none"
+            touchAction: interactive ? "none" : "auto",
           }}
         >
           {/* 1. 여백을 우아하게 채우는 앰비언트 블러 배경 */}
@@ -179,19 +350,21 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
               justifyContent: "center",
               transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
               transformOrigin: "center center",
-              transition: isDragging ? "none" : "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)",
+              transition: isInteracting ? "none" : "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           >
             {!imgError ? (
-              /* 이미지 실제 렌더링 크기에 100% 밀착되는 inline-block 래퍼 */
+              /* 원화 실제 비율에 100% 밀착되는 래퍼 (왜곡·잘림 제로, 핫스팟 좌표 100% 일치) */
               <div
                 ref={imgWrapperRef}
                 style={{
                   position: "relative",
-                  display: "inline-block",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   lineHeight: 0,
-                  width: fitMode === "cover" ? "100%" : "auto",
-                  height: fitMode === "cover" ? "100%" : "auto",
+                  width: !interactive ? "100%" : "auto",
+                  height: !interactive ? "100%" : "auto",
                   maxWidth: "100%",
                   maxHeight: `${innerHeight}px`,
                 }}
@@ -199,13 +372,19 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
                 <img
                   src={artwork.imageUrl}
                   alt={artwork.title}
+                  onLoad={(e) => {
+                    const el = e.currentTarget;
+                    if (el.naturalWidth > 0 && el.naturalHeight > 0) {
+                      setNaturalSize({ w: el.naturalWidth, h: el.naturalHeight });
+                    }
+                  }}
                   onError={() => setImgError(true)}
                   style={{
-                    width: fitMode === "cover" ? "100%" : "auto",
-                    height: fitMode === "cover" ? `${innerHeight}px` : "auto",
+                    width: !interactive ? "100%" : "auto",
+                    height: !interactive ? `${innerHeight}px` : "auto",
                     maxWidth: "100%",
                     maxHeight: `${innerHeight}px`,
-                    objectFit: fitMode === "cover" ? "cover" : "contain",
+                    objectFit: !interactive ? "cover" : "contain",
                     display: "block",
                     pointerEvents: "none",
                     borderRadius: "4px",
@@ -213,7 +392,7 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
                   }}
                 />
 
-                {/* 3. 사용자가 비밀 포인트를 활성화했을 때만 그림 위에 번호 마커 표시 (다른 번호도 그림 위에서 바로 터치 가능) */}
+                {/* 3. 비밀 포인트 활성화 시 원화 정확한 비율 좌표 위에 번호 마커 표시 */}
                 {interactive &&
                   activeHotspotId &&
                   artwork.secretPoints.map((spot, idx) => {
@@ -221,6 +400,7 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
                     return (
                       <div
                         key={spot.id}
+                        data-hotspot="true"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectHotspot?.(isSelected ? null : spot);
@@ -311,6 +491,26 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
             )}
           </div>
 
+          {/* 인터랙티브 확대 상태일 때 우측 하단 안내 뱃지 */}
+          {interactive && zoom > 1.05 && (
+            <div
+              style={{
+                position: "absolute",
+                right: "8px",
+                bottom: "8px",
+                background: "rgba(15, 23, 42, 0.8)",
+                color: "#FDE68A",
+                padding: "3px 8px",
+                borderRadius: "999px",
+                fontSize: "10px",
+                fontWeight: 800,
+                pointerEvents: "none",
+              }}
+            >
+              ✋ 드래그하여 이동 · {zoom.toFixed(1)}x
+            </div>
+          )}
+
           {/* 비인터랙티브 카드 목록에서만 좌측 하단에 작고 깔끔한 사조 캡션 표시 */}
           {!interactive && (
             <div
@@ -339,79 +539,166 @@ export const ArtworkVisualizer: React.FC<ArtworkVisualizerProps> = ({
         </div>
       </div>
 
-      {/* 인터랙티브 돋보기 & 비율 컨트롤 바 */}
+      {/* 인터랙티브 돋보기 슬라이더 & 비율 액자 컨트롤 바 */}
       {interactive && (
         <div
           style={{
             marginTop: "10px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
             background: "#F2F4F6",
-            padding: "8px 10px",
-            borderRadius: "12px",
-            gap: "6px",
+            padding: "10px 12px",
+            borderRadius: "14px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 800, color: "#333D4B" }}>
-              🔍 돋보기
-            </span>
-            <span
-              style={{
-                background: "#3182F6",
-                color: "#FFFFFF",
-                padding: "2px 6px",
-                borderRadius: "6px",
-                fontSize: "11px",
-                fontWeight: 800,
-              }}
-            >
-              {zoom.toFixed(1)}x
-            </span>
-            <button
-              type="button"
-              onClick={() => setFitMode((prev) => (prev === "contain" ? "cover" : "contain"))}
-              style={{
-                border: "1px solid #D1D6DB",
-                background: "#FFFFFF",
-                color: "#4E5968",
-                borderRadius: "8px",
-                padding: "4px 8px",
-                fontSize: "11px",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {fitMode === "contain" ? "↔ 액자 채우기" : "🖼️ 전체 비율"}
-            </button>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-            {[1, 1.8, 2.6, 3.5].map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => {
-                  handleZoomChange(level);
-                  if (level === 1) onSelectHotspot?.(null);
-                }}
+          {/* 1행: 돋보기 배율 + 비율 액자 토글 + 원클릭 배율 버튼 */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "6px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <span style={{ fontSize: "12px", fontWeight: 800, color: "#333D4B", whiteSpace: "nowrap" }}>
+                🔍 돋보기
+              </span>
+              <span
                 style={{
-                  border: "none",
-                  borderRadius: "8px",
-                  padding: "5px 8px",
-                  fontSize: "11.5px",
+                  background: "#3182F6",
+                  color: "#FFFFFF",
+                  padding: "2px 7px",
+                  borderRadius: "6px",
+                  fontSize: "11px",
                   fontWeight: 800,
-                  cursor: "pointer",
-                  background: Math.abs(zoom - level) < 0.2 ? "#191F28" : "#FFFFFF",
-                  color: Math.abs(zoom - level) < 0.2 ? "#FFFFFF" : "#4E5968",
-                  boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {level === 1 ? "원본" : `${level}x`}
+                {zoom.toFixed(1)}x
+              </span>
+              <button
+                type="button"
+                onClick={handleToggleFitMode}
+                style={{
+                  border: "1px solid #D1D6DB",
+                  background: "#FFFFFF",
+                  color: "#334155",
+                  borderRadius: "8px",
+                  padding: "4px 8px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {fitMode === "fill" ? "🖼️ 컴팩트 액자" : "↔ 원화 비율 채우기"}
               </button>
-            ))}
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "4px", width: "100%" }}>
+              {[1, 2, 3, 4].map((level) => {
+                const active = Math.abs(zoom - level) < 0.25;
+                return (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => {
+                      handleZoomChange(level);
+                      if (level === 1) onSelectHotspot?.(null);
+                    }}
+                    style={{
+                      border: "none",
+                      borderRadius: "8px",
+                      padding: "6px 0",
+                      fontSize: "11.5px",
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      background: active ? "#191F28" : "#FFFFFF",
+                      color: active ? "#FFFFFF" : "#4E5968",
+                      boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
+                    }}
+                  >
+                    {level === 1 ? "원본" : `${level}x`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2행: 한 손 엄지 미세 확대 슬라이더 (- / 슬라이더 / +) */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              type="button"
+              onClick={() => {
+                const next = Math.max(MIN_ZOOM, zoom - 0.5);
+                handleZoomChange(next);
+                if (next <= 1.05) onSelectHotspot?.(null);
+              }}
+              aria-label="그림 축소"
+              style={{
+                width: "26px",
+                height: "26px",
+                borderRadius: "8px",
+                border: "1px solid #D1D6DB",
+                background: "#FFFFFF",
+                color: "#191F28",
+                fontSize: "15px",
+                fontWeight: 800,
+                cursor: "pointer",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={MIN_ZOOM}
+              max={MAX_ZOOM}
+              step={0.1}
+              value={zoom}
+              aria-label="명화 확대 배율"
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                handleZoomChange(next);
+                if (next <= 1.05) onSelectHotspot?.(null);
+              }}
+              style={{
+                flex: 1,
+                height: "6px",
+                borderRadius: "999px",
+                cursor: "pointer",
+                background: `linear-gradient(to right, #3182F6 0%, #3182F6 ${zoomSliderPct}%, #D1D6DB ${zoomSliderPct}%, #D1D6DB 100%)`,
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => handleZoomChange(zoom + 0.5)}
+              aria-label="그림 확대"
+              style={{
+                width: "26px",
+                height: "26px",
+                borderRadius: "8px",
+                border: "1px solid #D1D6DB",
+                background: "#FFFFFF",
+                color: "#191F28",
+                fontSize: "15px",
+                fontWeight: 800,
+                cursor: "pointer",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              +
+            </button>
           </div>
         </div>
       )}
