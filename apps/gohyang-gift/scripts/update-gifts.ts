@@ -25,8 +25,12 @@ interface SyncStats {
   status: "SUCCESS" | "FAILED";
 }
 
-// 간단한 HTTP 헤더 검증 함수
+// 로컬 번들 에셋 및 외부 HTTP 이미지 무결성 검증 함수
 function verifyImageUrl(url: string): Promise<boolean> {
+  if (url.startsWith("/")) {
+    const localPath = path.resolve(import.meta.dirname, "../public", url.slice(1));
+    return Promise.resolve(fs.existsSync(localPath) && fs.statSync(localPath).size > 0);
+  }
   return new Promise((resolve) => {
     try {
       const req = https.request(
