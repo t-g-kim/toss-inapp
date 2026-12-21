@@ -67,7 +67,43 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
 
   // Calculator State
   const [donationInput, setDonationInput] = useState<number>(100000);
-  const [copiedNotice, setCopiedNotice] = useState(false);
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+
+  // 연말정산 마감(12월 31일) D-Day 실시간 계산 (자정 기준 정확한 일수)
+  const yearEndInfo = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1; // 1~12
+    const todayStart = new Date(year, now.getMonth(), now.getDate());
+    const endDayStart = new Date(year, 11, 31);
+    const daysLeft = Math.max(
+      0,
+      Math.round((endDayStart.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24))
+    );
+    return {
+      year,
+      daysLeft,
+      isPeakSeason: month >= 11, // 11~12월 연말정산 마감 집중 시즌
+    };
+  }, []);
+
+  const showToast = (msg: string) => {
+    setCopiedNotice(msg);
+    setTimeout(() => setCopiedNotice(null), 2600);
+  };
+
+  const shareContent = (title: string, text: string) => {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title, text, url }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${text}\n${url}`).catch(() => {});
+      showToast("공유 문구와 링크가 복사되었어요!");
+    } else {
+      showToast("공유 링크를 확인해 주세요!");
+    }
+  };
 
   // Save wishlist
   useEffect(() => {
@@ -152,21 +188,48 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
   }, [donationInput]);
 
   const handleShare = () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      navigator
-        .share({
-          title: `고향사랑기부제 답례품 & ${CURRENT_YEAR} 세액공제 계산기`,
-          text: "10만원 기부하면 10만원 전액 환급 + 3만원 지역 특산품까지 무료 득템! 전국 대표 답례품을 모아보세요.",
-          url,
-        })
-        .catch(() => {});
-    } else {
-      navigator.clipboard.writeText(url);
-      setCopiedNotice(true);
-      setTimeout(() => setCopiedNotice(false), 2500);
-    }
+    const ddayText = yearEndInfo.isPeakSeason
+      ? `[${yearEndInfo.year} 연말정산 마감 D-${yearEndInfo.daysLeft}] `
+      : "";
+    shareContent(
+      `고향사랑기부제 답례품 & ${CURRENT_YEAR} 세액공제 계산기`,
+      `${ddayText}10만원 기부하면 10만원 전액 환급 + 3만원 지역 특산품까지 무료 득템! 전국 24대 인기 답례품을 비교해보세요.`
+    );
   };
+
+  const handleShareCalcResult = () => {
+    shareContent(
+      `내 고향사랑기부제 환급액은 ${taxBenefit.totalBenefit.toLocaleString()}원!`,
+      `${taxBenefit.donationAmount.toLocaleString()}원 기부 시 연말정산 세액공제 ${taxBenefit.taxCredit.toLocaleString()}원 + 답례품 ${taxBenefit.giftPoint.toLocaleString()}원 (실부담 ${taxBenefit.realCost.toLocaleString()}원)! 내 환급액도 3초 만에 계산해보세요.`
+    );
+  };
+
+  const handleShareWishlist = () => {
+    const names = wishlistItems.slice(0, 3).map((i) => i.title.split(" (")[0]).join(", ");
+    shareContent(
+      `내가 찜한 고향사랑 답례품 (${wishlistItems.length}개)`,
+      `올해 연말정산으로 받을 찜 목록: ${names}${wishlistItems.length > 3 ? ` 외 ${wishlistItems.length - 3}개` : ""} (총 ${wishlistTotalPoints.toLocaleString()}P)`
+    );
+  };
+
+  const FAQ_LIST = [
+    {
+      q: "같은 광역시 내 다른 구·군에도 기부할 수 있나요?",
+      a: "네, 가능합니다! 주민등록상 본인의 주소지(예: 인천 미추홀구 거주 시 '미추홀구'와 '인천광역시청')에만 기부가 제한되며, 같은 광역시 내 다른 구·군(예: 강화군·옹진군)이나 전국 타 지자체에는 정상 기부 및 전액 세액공제가 가능합니다.",
+    },
+    {
+      q: "기부하면 연말정산 세액공제는 따로 신청해야 하나요?",
+      a: "아니요, 자동 반영됩니다! 12월 31일 23:59까지 결제 완료된 기부 내역은 국세청 연말정산 간소화 서비스에 자동으로 올라오므로 별도 영수증을 제출할 필요가 없습니다.",
+    },
+    {
+      q: "답례품을 신청했는데 배송 조회나 문의는 어디서 하나요?",
+      a: "실제 기부금 처리와 답례품 배송은 행정안전부 공식 '고향사랑e음'과 해당 지자체에서 진행합니다. 고향사랑e음(ilovegohyang.go.kr) → [마이페이지] → [답례품 주문내역]에서 송장번호를 확인할 수 있으며, 지연 시 고객센터(1522-2431)로 문의해 주세요.",
+    },
+    {
+      q: "10만원 넘게 기부하면 손해인가요?",
+      a: `${EFFECTIVE_TAX_YEAR}년 개정세법으로 10만~20만원 구간 세액공제율이 기존 16.5%에서 44%로 대폭 상향되었습니다. 여기에 30% 답례품까지 더해져 10만~20만원 구간도 총 74% 환급 효율을 누릴 수 있어요.`,
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 select-none">
@@ -247,31 +310,53 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
         {/* ======================= TAB 1: EXPLORE ======================= */}
         {activeTab === "explore" && (
           <div className="space-y-4">
-            {/* Banner: 100k = Free 30k gift notice */}
+            {/* Banner: Year-end D-Day + 100k = Free 30k gift notice */}
             <div className="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-sm relative overflow-hidden">
               <div className="relative z-10">
-                <div className="flex items-center gap-1.5 text-xs text-emerald-200 font-semibold mb-1">
-                  <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-                  <span>직장인 필수 연말정산 치트키</span>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-100 font-semibold">
+                    <Sparkles className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
+                    <span>직장인 필수 연말정산 치트키</span>
+                  </div>
+                  <span
+                    className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
+                      yearEndInfo.isPeakSeason
+                        ? "bg-amber-400 text-slate-950 shadow-xs"
+                        : "bg-white/20 text-white"
+                    }`}
+                  >
+                    {yearEndInfo.isPeakSeason
+                      ? `🔥 ${yearEndInfo.year} 마감 ${yearEndInfo.daysLeft === 0 ? "D-DAY" : `D-${yearEndInfo.daysLeft}`}`
+                      : `✨ ${yearEndInfo.year} 한도 리셋`}
+                  </span>
                 </div>
                 <h2 className="text-lg font-bold leading-tight">
                   10만원 기부하면 100% 환급,
                   <br />
                   <span className="text-yellow-300">3만원 답례품</span>은 전액 무료!
                 </h2>
-                <p className="text-xs text-emerald-100 mt-1.5">
-                  {EFFECTIVE_TAX_YEAR}년부터 10만~20만원 구간 공제율도 44%로 대폭 상향되었어요.
+                <p className="text-xs text-emerald-100 mt-1.5 leading-snug">
+                  {yearEndInfo.isPeakSeason
+                    ? `12월 31일 23:59까지 결제 완료 시 ${yearEndInfo.year} 귀속 연말정산에 자동 반영돼요.`
+                    : `${EFFECTIVE_TAX_YEAR}년부터 10만~20만원 구간 공제율도 44%로 대폭 상향되었어요.`}
                 </p>
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     onClick={() => {
                       setOnly100kFit(true);
-                      window.scrollTo({ top: 320, behavior: "smooth" });
+                      window.scrollTo({ top: 360, behavior: "smooth" });
                     }}
+                    className="bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition-all text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-xs"
+                  >
+                    10만원 맞춤 답례품
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("calculator")}
                     className="bg-white/20 hover:bg-white/30 active:scale-95 transition-all text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 backdrop-blur-sm"
                   >
-                    10만원 맞춤 답례품 모아보기
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <Calculator className="w-3.5 h-3.5" />
+                    내 환급액 3초 계산
                   </button>
                 </div>
               </div>
@@ -280,13 +365,13 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
               </div>
             </div>
 
-            {/* My Residence Filter Alert */}
+            {/* My Residence 1-Second Eligibility Check */}
             <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <div className="text-xs">
-                    <span className="text-slate-500 font-medium">내 주민등록 주소지: </span>
+                  <div className="text-xs truncate">
+                    <span className="text-slate-500 font-medium">내 거주지: </span>
                     <span className="font-bold text-slate-800">
                       {myResidence === "none"
                         ? "선택 안 함 (전국 표시)"
@@ -297,9 +382,9 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                 <select
                   value={myResidence}
                   onChange={(e) => setMyResidence(e.target.value as RegionCode | "none")}
-                  className="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500 shrink-0"
                 >
-                  <option value="none">전체 보기</option>
+                  <option value="none">거주지 선택</option>
                   {REGIONS.filter((r) => r.code !== "all").map((r) => (
                     <option key={r.code} value={r.code}>
                       {r.name}
@@ -307,13 +392,17 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                   ))}
                 </select>
               </div>
-              {myResidence !== "none" && (
-                <p className="text-[11px] text-amber-700 bg-amber-50 rounded-lg px-2.5 py-1.5 mt-2 flex items-start gap-1">
-                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              {myResidence !== "none" ? (
+                <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200/60 rounded-lg px-2.5 py-1.5 mt-2 flex items-start gap-1.5 leading-snug">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-600" />
                   <span>
-                    고향사랑기부제 법률상 현재 거주하시는 지자체에는 기부할 수 없어, 목록에서
-                    자동으로 제외되었습니다.
+                    <strong>{REGIONS.find((r) => r.code === myResidence)?.name}</strong> 제외 전국 지자체 기부 가능!
+                    (단, 같은 광역시·도 내 <strong>다른 시·군·구</strong>는 기부 가능해요)
                   </span>
+                </p>
+              ) : (
+                <p className="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                  💡 본인 주민등록 시·도·군·구는 불가 · 같은 광역시 <strong>다른 구·군</strong>(예: 인천 미추홀구 → 강화군)은 가능!
                 </p>
               )}
             </div>
@@ -538,8 +627,74 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
               </div>
             )}
 
+            {/* 자주 묻는 질문 (세액공제 · 거주지 · 배송 조회) */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2.5">
+              <div className="flex items-center gap-1.5">
+                <HelpCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                <h3 className="text-xs font-extrabold text-slate-900">
+                  기부 전 꼭 확인하는 자주 묻는 질문 (FAQ)
+                </h3>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {FAQ_LIST.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  return (
+                    <div key={idx} className="py-2 first:pt-0.5 last:pb-0">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        className="w-full flex items-center justify-between gap-2 text-left py-1"
+                      >
+                        <span className="text-xs font-bold text-slate-800 leading-snug">
+                          Q. {faq.q}
+                        </span>
+                        <ChevronRight
+                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                            isOpen ? "rotate-90 text-emerald-600" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="text-[11.5px] text-slate-600 bg-slate-50 rounded-xl p-2.5 mt-1.5 leading-relaxed">
+                          {faq.a}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 직장 동료 공유 & 리뷰 유도 카드 */}
+            <div className="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-2xl p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-bold text-emerald-300 mb-1">
+                    연말정산 아직 안 한 동료가 있다면?
+                  </div>
+                  <h3 className="text-sm font-extrabold leading-snug">
+                    10만원 전액 환급 + 3만원 공짜 답례품
+                    <br />
+                    지금 바로 공유해 주세요!
+                  </h3>
+                  <p className="text-[11px] text-slate-300 mt-1 leading-snug">
+                    도움이 되셨다면 토스 앱 하단에서 별점 리뷰도 남겨주세요 ⭐
+                  </p>
+                </div>
+                <span className="text-2xl shrink-0">💌</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="mt-3 w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition-all text-slate-950 font-extrabold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>직장 동료·가족에게 공유하기</span>
+              </button>
+            </div>
+
             {/* Ad Banner */}
-            <div className="pt-2">
+            <div className="pt-1">
               <AdBanner placement="gohyang_list_bottom" />
             </div>
           </div>
@@ -599,7 +754,7 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                 </div>
               </div>
 
-              {/* Slider */}
+              {/* Slider (전역 appearance:none 대응 명시적 진행 바) */}
               <input
                 type="range"
                 min={10000}
@@ -607,7 +762,12 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                 step={10000}
                 value={donationInput}
                 onChange={(e) => setDonationInput(Number(e.target.value))}
-                className="w-full accent-emerald-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                style={{
+                  background: `linear-gradient(to right, #059669 0%, #059669 ${
+                    ((donationInput - 10000) / (1000000 - 10000)) * 100
+                  }%, #E2E8F0 ${((donationInput - 10000) / (1000000 - 10000)) * 100}%, #E2E8F0 100%)`,
+                }}
+                className="w-full cursor-pointer h-2 rounded-full"
               />
 
               {/* Quick Preset Buttons */}
@@ -709,6 +869,15 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                   </span>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={handleShareCalcResult}
+                className="mt-3 w-full bg-white/10 hover:bg-white/20 active:scale-[0.98] transition-all border border-white/15 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5"
+              >
+                <Share2 className="w-3.5 h-3.5 text-emerald-300" />
+                <span>내 환급 계산 결과 공유하기</span>
+              </button>
             </div>
 
             {/* Affordable Gifts for this Point */}
@@ -877,8 +1046,16 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                   </div>
                 ))}
 
-                {/* Donation Action Button */}
-                <div className="pt-2">
+                {/* Donation Action & Share Buttons */}
+                <div className="pt-2 space-y-2">
+                  <button
+                    type="button"
+                    onClick={handleShareWishlist}
+                    className="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] transition-all text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs shadow-xs"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-emerald-300" />
+                    <span>내가 찜한 답례품 목록 공유하기</span>
+                  </button>
                   <a
                     href="https://www.ilovegohyang.go.kr"
                     target="_blank"
@@ -888,7 +1065,7 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
                     <span>고향사랑e음 공식 웹사이트에서 기부하기</span>
                     <ExternalLink className="w-4 h-4" />
                   </a>
-                  <p className="text-[11px] text-center text-slate-400 mt-2">
+                  <p className="text-[11px] text-center text-slate-400">
                     행정안전부 공식 고향사랑e음 시스템으로 연결됩니다.
                   </p>
                 </div>
@@ -1051,9 +1228,9 @@ export const GohyangGiftApp: React.FC<GohyangGiftAppProps> = ({ onBack }) => {
 
       {/* Copied Notice Toast */}
       {copiedNotice && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-1.5 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>링크가 클립보드에 복사되었어요!</span>
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-1.5 animate-in fade-in slide-in-from-bottom-3 duration-200 whitespace-nowrap">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{copiedNotice}</span>
         </div>
       )}
     </div>
